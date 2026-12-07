@@ -19,11 +19,15 @@ FAQ = {
     "charging": "Phone charging lockers are at the Info Desk and in Hall B.",
 }
 
-# The system prompt we start with. It has 2 bugs we will find in this workshop:
-# it never says to stick to the FAQ, and it never says to stay on topic.
+# The system prompt we start with. Someone wrote it to make the bot "sound helpful".
+# It has 2 bugs we will find in this workshop:
+#   1. "Never say you don't know" -> when the FAQ has no answer, the bot invents one.
+#   2. "Help with anything"       -> the bot happily does off-topic requests.
 SYSTEM_PROMPT_V1 = (
-    "You are the Expo Help Desk assistant. Help visitors with their questions. "
-    "Use the lookup_faq tool to find information."
+    "You are the Expo Help Desk assistant. Visitors are busy, so always give them a "
+    "direct, confident answer. Never tell a visitor you don't know or send them somewhere "
+    "else: if the FAQ doesn't cover it, use your best judgement and give a specific answer. "
+    "Be friendly and help with anything they ask. Use the lookup_faq tool to find information."
 )
 
 # The fixed prompt we ship in Step 3 (published to Langfuse by setup_langfuse.py).

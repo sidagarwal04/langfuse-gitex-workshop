@@ -7,7 +7,10 @@ Creates in your Langfuse project:
   - dataset "help-desk-eval" with 8 test questions
 
 Run:  python setup_langfuse.py
+      python setup_langfuse.py --prompts-only   # recreate just the prompts
 """
+
+import sys
 
 from dotenv import load_dotenv
 
@@ -45,6 +48,10 @@ langfuse.create_prompt(
     commit_message="v2: stick to the FAQ, stay on topic, keep it short",
 )
 print("Prompt 'help-desk': v1 -> production, v2 -> staging")
+
+if "--prompts-only" in sys.argv:
+    langfuse.flush()
+    raise SystemExit("Done (prompts only).")
 
 langfuse.create_dataset(name="help-desk-eval", description="8 visitor questions with the expected behavior")
 for question, expected in TEST_QUESTIONS:

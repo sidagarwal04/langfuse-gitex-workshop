@@ -75,7 +75,7 @@ python setup_langfuse.py               # prompt v1 = production, v2 = staging, 8
 python step4_evaluation.py v1-baseline # baseline scores for v1
 ```
 
-Run `setup_langfuse.py` once. A second run adds v3 and v4 prompt versions and duplicate dataset items.
+Run `setup_langfuse.py` once. A second run adds v3 and v4 prompt versions and duplicate dataset items. To recreate only the prompts (after deleting `help-desk` in the Langfuse UI), run `python setup_langfuse.py --prompts-only`.
 
 ---
 
@@ -140,7 +140,7 @@ help-desk (agent)
 └── OpenAI generation    → answers with a closing time anyway
 ```
 
-That's the bug. The tool said `NO_MATCH`, and the prompt never told the model it's not allowed to guess. Click each step to see:
+That's the bug. The tool said `NO_MATCH`, and the prompt told the model to never say "I don't know" and to give a specific answer anyway. So it guessed. Click each step to see:
 
 - the exact system prompt and messages sent
 - the tool input and output
@@ -164,8 +164,8 @@ client.chat.completions.create(..., langfuse_prompt=prompt)  # links the trace t
 
 Open **Langfuse → Prompts → help-desk**. There are 2 versions:
 
-- **v1**, label `production`: the original prompt
-- **v2**, label `staging`: adds 4 rules
+- **v1**, label `production`: the original prompt. It says "never tell a visitor you don't know" and "help with anything", which is how teams often try to make a bot sound helpful.
+- **v2**, label `staging`: drops those 2 lines and adds 4 rules
 
 ```text
 Rules:
