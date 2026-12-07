@@ -48,3 +48,7 @@ if __name__ == "__main__":
         reply = answer(question)
         print(f"\nQ: {question}\nA: {reply}\n[log] 200 OK in {time.time() - start:.1f}s")
     get_client().flush()  # send everything before the script exits
+    print(
+        f"\nSame answers as step 1. The difference: {len(DEMO_QUESTIONS)} traces were just sent to Langfuse."
+        "\nOpen Langfuse > Tracing and click the Hall D trace to see every step."
+    )
