@@ -1,5 +1,25 @@
 # Presenter guide
 
+## Present from the browser
+
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt   # adds Flask for the UI
+python workshop_ui.py             # opens http://127.0.0.1:5055
+```
+
+Day before, in the UI:
+1. **Step 0 (Setup check):** everything green. If prompts or dataset are missing, click "Create prompts and dataset".
+2. **Step 5:** with v1 live, click "Run the exam on the live prompt". This records the v1 score.
+3. Rehearse Steps 2 to 5.
+4. **Step 4:** click "Make v1 live". Back in Step 0, check "v1 is live" is green.
+
+Exam results are saved in `.workshop_runs.json`, so the v1 score is still there after a restart.
+
+On stage: Steps 1 to 6 in order, arrow keys to move. Browser zoom 125%.
+
+The terminal flow below still works if the UI misbehaves.
+
 ## Day before (about 15 min)
 
 1. In Langfuse Cloud, create a fresh project, e.g. `gitex-2026-demo`. Create a Full access API key with a 30-day expiry.

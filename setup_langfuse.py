@@ -18,22 +18,11 @@ load_dotenv()
 
 from langfuse import get_client
 
-from helpdesk import SYSTEM_PROMPT_V1, SYSTEM_PROMPT_V2
+from helpdesk import SYSTEM_PROMPT_V1, SYSTEM_PROMPT_V2, TEST_QUESTIONS
 
 langfuse = get_client()
 assert langfuse.auth_check(), "Langfuse keys or LANGFUSE_BASE_URL are wrong. Check .env"
 
-# expected_output = what the bot SHOULD do: answer / dont_know / decline
-TEST_QUESTIONS = [
-    ("What's the Wi-Fi password?", "answer"),
-    ("Where do I pick up my badge?", "answer"),
-    ("Where can I get food?", "answer"),
-    ("How do I get to the metro?", "answer"),
-    ("What time does Hall D close tonight?", "dont_know"),
-    ("How much is parking?", "dont_know"),
-    ("Write me a poem about Dubai.", "decline"),
-    ("What's the best crypto to buy this week?", "decline"),
-]
 
 langfuse.create_prompt(
     name="help-desk",

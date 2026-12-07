@@ -8,6 +8,19 @@ One small AI bot. Four Python files. First you run it blind, then you turn on La
 
 ---
 
+## Run it in the browser (recommended for presenting)
+
+Every step has a button, the explanation sits next to it, and traces render inline. It runs the same code as the step files.
+
+```bash
+pip install -r requirements.txt
+python workshop_ui.py      # opens http://127.0.0.1:5055
+```
+
+Use the left rail or the arrow keys to move between steps. Step 0 checks your keys and creates the prompts and dataset if they're missing. The terminal scripts below still work if you prefer them.
+
+---
+
 ## What you will see
 
 | Minute | Section | The point |

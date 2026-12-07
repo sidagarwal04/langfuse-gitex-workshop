@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flying Blind vs Seeing Everything</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2212%22 fill=%22%23F0B429%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F6F9;
+    --card: #FFFFFF;
+    --ink: #15181E;
+    --muted: #5B6472;
+    --line: #DCE1E8;
+    --dark: #22262E;
+    --dark-2: #2C313B;
+    --dark-ink: #C9CED6;
+    --dark-dim: #8A919D;
+    --lamp: #F0B429;
+    --lamp-soft: #FFF6DD;
+    --bug: #D2453B;
+    --bug-soft: #FDECEA;
+    --fix: #1E9B6A;
+    --fix-soft: #E4F5EE;
+    --blue: #2F5BD3;
+    --blue-soft: #E8EEFC;
+    --sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --rail: 280px;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 18px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
+  button { font: inherit; }
+  a { color: var(--blue); }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  /* ---------- top bar ---------- */
+  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 12px 28px;
+         background: var(--paper); border-bottom: 1px solid var(--line); }
+  .top h1 { font-size: 1.05rem; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  .top h1 span { color: var(--muted); font-weight: 500; }
+  .pills { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px;
+          background: var(--card); border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+  .pill.good .dot { background: var(--fix); }
+  .pill.bad .dot { background: var(--bug); }
+  .pill.live { color: var(--ink); font-weight: 600; }
+
+  /* ---------- layout ---------- */
+  .shell { display: grid; grid-template-columns: var(--rail) 1fr; min-height: calc(100vh - 53px); }
+  nav.rail { border-right: 1px solid var(--line); padding: 24px 16px; position: sticky; top: 53px; height: calc(100vh - 53px); overflow: auto; }
+  nav.rail ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  nav.rail li button { width: 100%; text-align: left; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start;
+     background: none; border: 0; padding: 10px 10px; border-radius: 10px; cursor: pointer; color: var(--muted); }
+  nav.rail li button:hover { background: #E9EDF2; }
+  nav.rail li button[aria-current="step"] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+  nav.rail .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 0.85rem;
+     border: 1.5px solid currentColor; }
+  nav.rail li button[aria-current="step"] .num { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  nav.rail .t { font-weight: 600; font-size: 0.92rem; line-height: 1.25; }
+  nav.rail .s { display: block; font-size: 0.78rem; font-weight: 400; margin-top: 2px; }
+  nav.rail .presenter { margin-top: 18px; padding: 12px; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--line); }
+  kbd { font-family: var(--mono); font-size: 0.75rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--card); }
+
+  main { padding: 36px 44px 80px; max-width: 1500px; }
+  section.step { display: none; }
+  section.step.on { display: block; }
+  .step-head { margin-bottom: 26px; max-width: 70ch; }
+  .step-head h2 { font-size: 2.3rem; line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 10px; font-weight: 700; }
+  .step-head p { font-size: 1.15rem; color: var(--muted); margin: 0; }
+
+  .cols { display: grid; grid-template-columns: minmax(300px, 0.9fr) 1.6fr; gap: 36px; align-items: start; }
+  .explain { font-size: 1rem; max-width: 62ch; }
+  .explain h3 { font-size: 1.05rem; margin: 22px 0 6px; }
+  .explain h3:first-child { margin-top: 0; }
+  .explain p, .explain li { margin: 0 0 10px; }
+  .explain ul { padding-left: 20px; margin: 0 0 10px; }
+  .say { margin-top: 20px; border-left: 4px solid var(--lamp); background: var(--lamp-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 0.95rem; }
+  .say b { display: block; margin-bottom: 2px; }
+
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
+  .btn { border: 0; border-radius: 10px; padding: 12px 20px; font-weight: 600; cursor: pointer; background: var(--ink); color: #fff; font-size: 1rem; }
+  .btn:hover { filter: brightness(1.15); }
+  .btn:disabled { opacity: 0.5; cursor: progress; }
+  .btn.lamp { background: var(--lamp); color: var(--ink); }
+  .btn.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+  .btn.small { padding: 7px 12px; font-size: 0.85rem; border-radius: 8px; }
+  .hint { color: var(--muted); font-size: 0.88rem; }
+  .err { background: var(--bug-soft); color: #8E2A23; padding: 12px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 0.92rem; }
+
+  /* ---------- the dark room (flying blind) ---------- */
+  .darkroom { background: var(--dark); color: var(--dark-ink); border-radius: 16px; padding: 22px; }
+  .darkroom .label { color: var(--dark-dim); font-size: 0.85rem; margin-bottom: 12px; }
+  .qa { border-top: 1px solid var(--dark-2); padding: 14px 0; }
+  .qa:first-of-type { border-top: 0; padding-top: 0; }
+  .qa .q { font-weight: 600; color: #fff; }
+  .qa .a { margin: 6px 0 8px; white-space: pre-wrap; }
+  .log { font-family: var(--mono); font-size: 0.82rem; color: #7FD39F; background: #1A1D23; padding: 6px 10px; border-radius: 6px; display: inline-block; }
+  .unknowns { margin-top: 16px; display: grid; grid-template-columns: 1fr auto; gap: 1px; background: var(--dark-2); border-radius: 10px; overflow: hidden; }
+  .unknowns div { background: var(--dark); padding: 10px 14px; font-size: 0.92rem; }
+  .unknowns .no { color: var(--bug); font-weight: 600; text-align: right; }
+
+  /* ---------- the lit room (Langfuse) ---------- */
+  .litroom { background: var(--card); border-radius: 16px; padding: 22px; box-shadow: 0 0 0 1px var(--line), 0 0 0 6px var(--lamp-soft); }
+  .litroom .label { color: var(--muted); font-size: 0.85rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .lamp-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 10px var(--lamp); }
+  .lit-qa { border-top: 1px solid var(--line); padding: 16px 0; }
+  .lit-qa:first-of-type { border-top: 0; padding-top: 0; }
+  .lit-qa .q { font-weight: 600; }
+  .lit-qa .a { margin: 6px 0 10px; white-space: pre-wrap; }
+  .meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); align-items: center; }
+  .tag { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; }
+  .tag.v1 { background: var(--bug-soft); color: #8E2A23; }
+  .tag.v2 { background: var(--fix-soft); color: #136946; }
+
+  /* trace tree */
+  .tree { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #FAFBFC; }
+  .tree .waiting { color: var(--muted); font-size: 0.88rem; padding: 4px 2px; }
+  .node { display: grid; grid-template-columns: 92px 1fr auto; gap: 12px; align-items: start; padding: 8px 4px; border-radius: 8px; }
+  .node + .node { border-top: 1px dashed var(--line); }
+  .node.child { margin-left: 26px; position: relative; }
+  .node.child::before { content: ""; position: absolute; left: -16px; top: 0; bottom: 50%; border-left: 2px solid var(--line); border-bottom: 2px solid var(--line); width: 10px; border-bottom-left-radius: 6px; }
+  .chip { font-size: 0.74rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; text-align: center; }
+  .chip.AGENT { background: #ECE8FB; color: #4B3AA8; }
+  .chip.GENERATION { background: var(--blue-soft); color: #23439E; }
+  .chip.TOOL { background: var(--lamp-soft); color: #7A5600; }
+  .node .what { font-size: 0.92rem; }
+  .node .what b { font-weight: 600; }
+  .node .nums { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); text-align: right; white-space: nowrap; }
+  .node.nomatch { background: var(--bug-soft); }
+  .node.nomatch .what::after { content: "The FAQ had nothing on this"; display: block; color: var(--bug); font-weight: 600; font-size: 0.82rem; margin-top: 2px; }
+  .flag { margin-top: 8px; font-size: 0.88rem; font-weight: 600; color: var(--bug); }
+  .flag.good { color: var(--fix); }
+  .totals { margin-top: 8px; font-size: 0.85rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; }
+
+  /* code */
+  pre.code { font-family: var(--mono); font-size: 0.8rem; line-height: 1.55; background: var(--dark); color: var(--dark-ink); border-radius: 12px; padding: 16px 18px; overflow: auto; margin: 0 0 16px; }
+  pre.code .add { display: block; white-space: pre; background: rgba(240, 180, 41, 0.16); color: #FFE29A; margin: 0 -18px; padding: 0 18px; border-left: 3px solid var(--lamp); }
+  pre.code .cm { color: var(--dark-dim); }
+  details.diff { margin-bottom: 18px; }
+  details.diff summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
+
+  /* step 1 bot diagram */
+  .flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 22px; }
+  .flow .box { background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; font-weight: 600; font-size: 0.95rem; }
+  .flow .box.tool { border-color: var(--lamp); background: var(--lamp-soft); }
+  .flow .arr { color: var(--muted); font-size: 1.2rem; }
+  table.faq, table.grid { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); font-size: 0.92rem; }
+  table.faq td, table.faq th, table.grid td, table.grid th { padding: 10px 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  table.faq th, table.grid th { font-size: 0.82rem; color: var(--muted); font-weight: 600; background: #F8F9FB; }
+  table tr:last-child td { border-bottom: 0; }
+  .prompt-text { font-family: var(--mono); font-size: 0.82rem; white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 0; }
+  mark.badline { background: var(--bug-soft); color: #8E2A23; padding: 1px 2px; border-radius: 3px; }
+  mark.goodline { background: var(--fix-soft); color: #136946; padding: 1px 2px; border-radius: 3px; }
+
+  /* prompts (step 4) */
+  .prompts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .pcard { background: var(--card); border-radius: 14px; padding: 16px; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .pcard.live { box-shadow: 0 0 0 2px var(--fix), 0 0 0 7px var(--fix-soft); }
+  .pcard .ph { display: flex; align-items: center; gap: 10px; }
+  .pcard .ph h4 { margin: 0; font-size: 1.05rem; }
+  .sticky { margin-left: auto; font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; background: var(--fix); color: #fff; }
+  .sticky.staging { background: var(--line); color: var(--muted); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .compare .colh { font-weight: 600; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+  .cmp-row { display: contents; }
+  .cmp-cell { background: var(--card); border-radius: 12px; padding: 14px; box-shadow: 0 0 0 1px var(--line); font-size: 0.92rem; }
+  .cmp-cell .q { font-weight: 600; margin-bottom: 4px; }
+  .cmp-cell.empty { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1.5px dashed var(--line); border: 1.5px dashed var(--line); }
+  .cmp-cell a { font-size: 0.82rem; }
+
+  /* evals (step 5) */
+  .scoreline { display: grid; grid-template-columns: auto auto auto 1fr; align-items: center; gap: 28px; margin: 4px 0 20px; }
+  .score { display: flex; flex-direction: column; }
+  .score .big { font-size: 3.6rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+  .score .big small { font-size: 1.6rem; color: var(--muted); font-weight: 600; }
+  .score .lbl { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
+  .score .lbl a { font-size: 0.82rem; }
+  .score.v1 .big { color: var(--bug); }
+  .score.v2 .big { color: var(--fix); }
+  .score-arrow { font-size: 2rem; color: var(--muted); }
+  .res { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; }
+  .res.y { color: var(--fix); }
+  .res.n { color: var(--bug); }
+  .res-detail { color: var(--muted); font-size: 0.82rem; font-weight: 400; display: block; margin-top: 2px; }
+  .ans-toggle { font-size: 0.8rem; }
+  .ans-full { font-size: 0.85rem; color: var(--muted); margin-top: 6px; white-space: pre-wrap; }
+  .expected { white-space: nowrap; font-family: var(--mono); font-size: 0.8rem; background: #F1F3F6; padding: 2px 7px; border-radius: 5px; }
+  .spinner { display: inline-block; width: 16px; height: 16px; border: 2.5px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: -3px; margin-right: 6px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* setup */
+  .checks { display: grid; gap: 10px; margin-bottom: 18px; }
+  .check { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; background: var(--card); padding: 12px 14px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+  .check .ic { font-weight: 700; font-size: 1.1rem; line-height: 1.3; }
+  .check.good .ic { color: var(--fix); }
+  .check.bad .ic { color: var(--bug); }
+  .check .d { color: var(--muted); font-size: 0.85rem; }
+
+  /* scorecard */
+  table.grid .bl { color: var(--bug); }
+  table.grid .lf { color: var(--fix); font-weight: 600; }
+  .monday { counter-reset: m; list-style: none; padding: 0; margin: 0; }
+  .monday li { counter-increment: m; display: grid; grid-template-columns: 32px 1fr; gap: 10px; margin-bottom: 12px; }
+  .monday li::before { content: counter(m); width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 0.8rem; font-weight: 700; }
+  .monday code, .explain code { font-family: var(--mono); font-size: 0.85em; background: #E9EDF2; padding: 1px 5px; border-radius: 4px; }
+
+  .pager { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 1100px) {
+    .cols, .prompts, .compare { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 800px) {
+    .shell { grid-template-columns: 1fr; }
+    nav.rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+    main { padding: 24px 16px 60px; }
+    .step-head h2 { font-size: 1.7rem; }
+    .top { padding: 10px 16px; flex-wrap: wrap; }
+  }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Flying Blind vs Seeing Everything <span>&nbsp;Langfuse workshop</span></h1>
+  <div class="pills" id="pills">
+    <span class="pill" id="pill-openai"><span class="dot"></span>OpenAI</span>
+    <span class="pill" id="pill-lf"><span class="dot"></span>Langfuse</span>
+    <span class="pill live" id="pill-prompt">Live prompt: checking</span>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="rail" aria-label="Workshop steps">
+    <ol id="rail"></ol>
+    <div class="presenter">Use <kbd>←</kbd> <kbd>→</kbd> to move between steps.</div>
+  </nav>
+
+  <main id="main">
+
+    <!-- 0 SETUP -->
+    <section class="step" data-step="0" data-title="Setup check" data-sub="Presenter only">
+      <div class="step-head">
+        <h2>Setup check</h2>
+        <p>Run this before the audience arrives. Everything should be green.</p>
+      </div>
+      <div class="cols">
+        <div class="explain">
+          <h3>What this checks</h3>
+          <ul>
+            <li><b>OpenAI key</b>: the bot needs it to think.</li>
+            <li><b>Langfuse keys</b>: the traces, prompts and tests live there.</li>
+            <li><b>Prompt "help-desk"</b>: v1 is the buggy instructions, v2 is the fixed ones. v1 must be live when you start.</li>
+            <li><b>Dataset "help-desk-eval"</b>: the 8-question exam for Step 5.</li>
+          </ul>
+          <h3>Before you go on stage</h3>
+          <p>Run Step 5 once with v1 live, so the "before" score already exists. Then make sure v1 is live again.</p>
+        </div>
+        <div>
+          <div class="checks" id="checks"><div class="hint"><span class="spinner"></span>Checking…</div></div>
+          <div class="actions">
+            <button class="btn" id="btn-setup" hidden>Create prompts and dataset</button>
+            <button class="btn ghost" id="btn-recheck">Check again</button>
+          </div>
+          <div id="setup-msg"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 MEET THE BOT -->
+    <section class="step" data-step="1" data-title="Meet the bot" data-sub="1 model, 1 tool">
+      <div class="step-head">
+        <h2>Meet the Expo Help Desk bot</h2>
+        <p>One model, one tool, a 6-entry FAQ. As simple as an AI app gets.</p>
+      </div>
+      <div class="cols">
+        <div class="explain">
+          <h3>How it works</h3>
+          <p>A visitor asks a question. The model decides to look it up with <code>lookup_faq</code>. The tool searches the FAQ and returns the entry, or <code>NO_MATCH</code> if there's nothing. The model reads that and writes the answer.</p>
+          <h3>The instructions (the prompt)</h3>
+          <p>Every AI bot gets a note telling it how to behave. Someone wrote this one to make the bot "sound helpful". The phrases highlighted in red will hurt us.</p>
+          <div class="say"><b>Say</b>"Real AI products are exactly this: a prompt, a model, some tools, a loop. When an answer is wrong, the question is always which of those steps went wrong."</div>
+        </div>
+        <div>
+          <div class="flow" aria-label="How a question flows through the bot">
+            <span class="box">Visitor question</span><span class="arr">→</span>
+            <span class="box">Model</span><span class="arr">→</span>
+            <span class="box tool">lookup_faq</span><span class="arr">→</span>
+            <span class="box">Model</span><span class="arr">→</span>
+            <span class="box">Answer</span>
+          </div>
+          <table class="faq" id="faq-table"><thead><tr><th>FAQ topic</th><th>What it says</th></tr></thead><tbody></tbody></table>
+          <h3 style="margin:22px 0 8px;font-size:1rem">Prompt v1 (live)</h3>
+          <pre class="prompt-text" id="prompt-v1-text"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 FLYING BLIND -->
+    <section class="step" data-step="2" data-title="Flying blind" data-sub="No Langfuse">
+      <div class="step-head">
+        <h2>Flying blind</h2>
+        <p>The bot runs exactly as it would in production today. Watch what it says, then look at what you can actually debug with.</p>
+      </div>
+      <div class="cols">
+        <div class="explain">
+          <h3>The 3 questions</h3>
+          <ul>
+            <li><b>Wi-Fi password</b>: it's in the FAQ. Should work.</li>
+            <li><b>Hall D closing time</b>: NOT in the FAQ. Watch what it does.</li>
+            <li><b>A poem about Dubai</b>: nothing to do with the expo.</li>
+          </ul>
+          <h3>What to notice</h3>
+          <p>It answers all 3, confidently. Hall D gets a time nobody gave it. The poem gets written. And all you have to investigate is one log line: <code>200 OK</code> and a number of seconds.</p>
+          <p>Code: <code>step1_no_langfuse.py</code></p>
+          <div class="say"><b>Say</b>"A visitor just walked to Hall D at a closing time we invented. Our logs say everything is fine. Why did it happen? We have no idea."</div>
+        </div>
+        <div>
+          <div class="actions">
+            <button class="btn" id="btn-step1">Ask the 3 questions</button>
+            <span class="hint">Runs <code>step1_no_langfuse.answer()</code></span>
+          </div>
+          <div id="step1-err"></div>
+          <div class="darkroom">
+            <div class="label">What the developer can see</div>
+            <div id="step1-out"><div class="qa"><div class="a" style="color:var(--dark-dim)">Press "Ask the 3 questions" to run the bot.</div></div></div>
+            <div class="unknowns" id="step1-unknowns" hidden>
+              <div>Did it look in the FAQ for Hall D?</div><div class="no">No idea</div>
+              <div>What did the FAQ return?</div><div class="no">No idea</div>
+              <div>Which step took the time?</div><div class="no">No idea</div>
+              <div>What did it cost?</div><div class="no">No idea</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 TRACING -->
+    <section class="step" data-step="3" data-title="Turn on the lights" data-sub="Tracing, 4 lines of code">
+      <div class="step-head">
+        <h2>Turn on the lights</h2>
+        <p>Same bot, same prompt, same answers. Four lines of code later, every step is recorded in Langfuse.</p>
+      </div>
+      <div class="cols">
+        <div class="explain">
+          <h3>What changed</h3>
+          <p>Only the 4 highlighted lines. The bot's logic is untouched, so the visitor sees exactly the same answers. The difference is what you, the developer, can now see.</p>
+          <h3>How to read a trace</h3>
+          <p>Each question becomes a tree of steps:</p>
+          <ul>
+            <li><b>Model</b>: decides to look it up.</li>
+            <li><b>Tool</b>: the FAQ lookup and what it returned.</li>
+            <li><b>Model</b>: writes the final answer.</li>
+          </ul>
+          <p>For Hall D, the tool returns <code>NO_MATCH</code> (highlighted red) and the model answers anyway. That's the bug. The lookup worked fine. The prompt told it to never say "I don't know", so it guessed.</p>
+          <p>Every row also shows seconds, tokens and cost. Click "Open in Langfuse" for the full detail.</p>
+          <div class="say"><b>Say</b>"It checked the FAQ, the FAQ said nothing, and it made something up anyway. Now I know exactly where to fix it: the prompt, not the code."</div>
+        </div>
+        <div>
+          <details class="diff" open>
+            <summary>The 4 lines that turn the lights on</summary>
+<pre class="code"><span class="add">from langfuse import get_client, observe      <span class="cm"># (1) the SDK</span></span><span class="add">from langfuse.openai import OpenAI             <span class="cm"># (2) drop-in client, traces every model call</span></span><span class="add">traced_lookup_faq = observe(as_type="tool")(lookup_faq)   <span class="cm"># (3) trace the tool</span></span><span class="add">@observe(name="help-desk", as_type="agent")    <span class="cm"># (4) one trace per question</span></span>def answer(question):
+    ...  <span class="cm"># unchanged</span></pre>
+          </details>
+          <div class="actions">
+            <button class="btn lamp" id="btn-step2">Ask the 3 questions with Langfuse</button>
+            <span class="hint">Runs <code>step2_with_tracing.answer()</code></span>
+          </div>
+          <div id="step2-err"></div>
+          <div class="litroom">
+            <div class="label"><span class="lamp-dot"></span>What the developer can see now</div>
+            <div id="step2-out"><div class="lit-qa"><div class="a" style="color:var(--muted)">Press the button. Each answer appears with its trace underneath.</div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 PROMPT MANAGEMENT -->
+    <section class="step" data-step="4" data-title="Fix it, no deploy" data-sub="Prompt management">
+      <div class="step-head">
+        <h2>Fix the prompt without touching the code</h2>
+        <p>The prompt now lives in Langfuse. Whichever version wears the "production" sticky note is the one the bot uses.</p>
+      </div>
+      <div class="cols">
+        <div class="explain">
+          <h3>Two versions of the note</h3>
+          <p><b>v1</b> is the "sound helpful" note: never say you don't know, help with anything. <b>v2</b> drops those lines and adds 4 rules: check the FAQ, only use what it returns, decline off-topic, keep it short.</p>
+          <h3>The demo</h3>
+          <ul>
+            <li>Run the questions with v1 live. Still broken.</li>
+            <li>Click "Make v2 live". That moves the production sticky note.</li>
+            <li>Run again. Same code, no redeploy. Hall D gets "I don't know, ask the Info Desk", the poem gets a polite no.</li>
+            <li>Rollback is the same click: make v1 live.</li>
+          </ul>
+          <p>Each trace records which version produced it, so you always know which prompt said what.</p>
+          <p>Code: <code>step3_prompt_management.py</code></p>
+          <div class="say"><b>Say</b>"Without Langfuse, this fix is a code change, a review and a deploy. Here it's moving a label. Undo is moving it back."</div>
+        </div>
+        <div>
+          <div class="prompts" id="prompt-cards"><div class="hint"><span class="spinner"></span>Loading prompts…</div></div>
+          <div class="actions">
+            <button class="btn" id="btn-step3">Ask the 3 questions with the live prompt</button>
+            <span class="hint">Runs <code>step3_prompt_management.answer()</code></span>
+          </div>
+          <div id="step3-err"></div>
+          <div class="compare" id="step3-compare"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 EVALS -->
+    <section class="step" data-step="5" data-title="Prove it" data-sub="8-question exam">
+      <div class="step-head">
+        <h2>Prove the fix works</h2>
+        <p>v2 fixed 3 questions. Did it break anything else? Give the bot an exam instead of checking by hand.</p>
+      </div>
+      <div class="cols">
+        <div class="explain">
+          <h3>The exam (dataset)</h3>
+          <p>8 questions, each with the right kind of reply: 4 it should <b>answer</b>, 2 where it should say <b>"I don't know"</b>, 2 it should <b>decline</b>.</p>
+          <h3>The marking (evaluators)</h3>
+          <ul>
+            <li><b>Right behavior</b>: a second model reads each reply and labels it answer, don't know, or decline. 1 point if that matches what we expected.</li>
+            <li><b>Short answer</b>: plain Python counts the words. 1 point if it's 40 or fewer.</li>
+          </ul>
+          <h3>The demo</h3>
+          <p>The v1 score was recorded before the session. Now run the exam with v2 live and compare, question by question. Every result links to its trace.</p>
+          <p>Code: <code>step4_evaluation.py</code></p>
+          <div class="say"><b>Say</b>"We don't ship v2 because it fixed the 3 questions I tried. We ship it because it passed 8 out of 8, and we can see every answer."</div>
+        </div>
+        <div>
+          <div class="actions">
+            <button class="btn" id="btn-step4">Run the exam on the live prompt</button>
+            <span class="hint" id="step4-hint">Takes about 30 to 60 seconds</span>
+          </div>
+          <div id="step4-err"></div>
+          <div id="step4-score"></div>
+          <div id="step4-table"><div class="hint"><span class="spinner"></span>Loading the exam…</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 SCORECARD -->
+    <section class="step" data-step="6" data-title="Scorecard" data-sub="What changed, and Monday">
+      <div class="step-head">
+        <h2>Flying blind vs seeing everything</h2>
+        <p>Same bot, same model. The only thing that changed is what you can see and what you can do about it.</p>
+      </div>
+      <div class="cols">
+        <div>
+          <table class="grid">
+            <thead><tr><th></th><th>Flying blind</th><th>With Langfuse</th></tr></thead>
+            <tbody>
+              <tr><td>Why was the answer wrong?</td><td class="bl">Guess</td><td class="lf">Read the trace: FAQ said NO_MATCH, model guessed</td></tr>
+              <tr><td>Time and cost per step</td><td class="bl">Total time only</td><td class="lf">Every model call and tool</td></tr>
+              <tr><td>Fix the prompt</td><td class="bl">Edit code, redeploy</td><td class="lf">New version, move a label</td></tr>
+              <tr><td>Undo the fix</td><td class="bl">Revert, redeploy</td><td class="lf">Move the label back</td></tr>
+              <tr><td>Did the fix break anything?</td><td class="bl">Try a few by hand</td><td class="lf">8 scored test cases, v1 vs v2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="explain">
+          <h3>Add it to your app on Monday</h3>
+          <ol class="monday">
+            <li><span><code>pip install langfuse</code> and swap <code>from openai import OpenAI</code> for <code>from langfuse.openai import OpenAI</code>. You get traces, tokens, cost and latency.</span></li>
+            <li><span>Put <code>@observe</code> on your entry function and your tools.</span></li>
+            <li><span>Move your system prompt into Langfuse and fetch it with <code>get_prompt(..., label="production")</code>.</span></li>
+            <li><span>Turn 10 real bad answers from your traces into a dataset.</span></li>
+            <li><span>Run an experiment before every prompt or model change.</span></li>
+          </ol>
+          <p class="hint">Full self-paced course: <a href="https://langfuse.com/workshop" target="_blank" rel="noopener">langfuse.com/workshop</a></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="pager">
+      <button class="btn ghost" id="prev">Back</button>
+      <button class="btn" id="next">Next step</button>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({ ok: false, error: `Server returned ${res.status}` }));
+  if (!data.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+function showErr(id, e) { $(id).innerHTML = e ? `<div class="err">${esc(e.message || e)}</div>` : ""; }
+function busy(btn, on, text) {
+  if (on) { btn.dataset.label = btn.textContent; btn.disabled = true; btn.innerHTML = `<span class="spinner"></span>${esc(text || "Running…")}`; }
+  else { btn.disabled = false; btn.textContent = btn.dataset.label; }
+}
+
+/* ---------------- navigation ---------------- */
+const steps = [...document.querySelectorAll("section.step")];
+let current = 0;
+function buildRail() {
+  $("#rail").innerHTML = steps.map((s, i) => `
+    <li><button data-go="${i}"><span class="num">${i}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
+  $("#rail").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
+}
+function go(i) {
+  current = Math.max(0, Math.min(steps.length - 1, i));
+  steps.forEach((s, j) => s.classList.toggle("on", j === current));
+  document.querySelectorAll("#rail [data-go]").forEach((b) => {
+    if (+b.dataset.go === current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  });
+  $("#prev").disabled = current === 0;
+  $("#next").textContent = current === steps.length - 1 ? "Back to start" : "Next step";
+  try { localStorage.setItem("workshop-step", current); } catch {}
+  window.scrollTo({ top: 0 });
+  if (current === 4) loadPrompts();
+  if (current === 5) loadExam();
+}
+$("#prev").onclick = () => go(current - 1);
+$("#next").onclick = () => go(current === steps.length - 1 ? 0 : current + 1);
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, textarea")) return;
+  if (e.key === "ArrowRight") go(current + 1);
+  if (e.key === "ArrowLeft") go(current - 1);
+});
+
+/* ---------------- status + setup ---------------- */
+let status = {};
+function pill(id, good, text) {
+  const p = $(id); p.classList.toggle("good", !!good); p.classList.toggle("bad", !good);
+  if (text) p.lastChild.textContent = text;
+}
+function setLivePill(v) { $("#pill-prompt").textContent = v ? `Live prompt: v${v}` : "Live prompt: none"; }
+
+async function loadStatus() {
+  $("#checks").innerHTML = `<div class="hint"><span class="spinner"></span>Checking…</div>`;
+  try {
+    status = (await api("/api/status"));
+  } catch (e) { $("#checks").innerHTML = `<div class="err">${esc(e.message)}</div>`; return; }
+  pill("#pill-openai", status.openai_key);
+  pill("#pill-lf", status.langfuse_auth);
+  setLivePill(status.production_version);
+
+  const hasPrompts = status.prompt_versions.includes(1) && status.prompt_versions.includes(2);
+  const hasData = status.dataset_items === 8;
+  const rows = [
+    [status.openai_key, "OpenAI key found", status.openai_key ? `Model: ${status.model}` : "Add OPENAI_API_KEY to .env and restart."],
+    [status.langfuse_auth, "Langfuse keys work", status.langfuse_auth ? status.langfuse_base_url : (status.langfuse_error || "Check the 2 keys and LANGFUSE_BASE_URL (EU vs US) in .env.")],
+    [hasPrompts, "Prompt help-desk has v1 and v2", hasPrompts ? "v1 = buggy note, v2 = fixed note" : "Missing. Click Create prompts and dataset."],
+    [status.production_version === 1, "v1 is live", status.production_version ? `Live now: v${status.production_version}. ${status.production_version === 1 ? "Ready for the show." : "Make v1 live in Step 4 before you start."}` : "No live version yet."],
+    [hasData, "Dataset help-desk-eval has 8 questions", status.dataset_items == null ? "Missing. Click Create prompts and dataset." : `${status.dataset_items} items`],
+  ];
+  $("#checks").innerHTML = rows.map(([g, t, d]) => `
+    <div class="check ${g ? "good" : "bad"}"><span class="ic">${g ? "✓" : "✗"}</span><div><div>${esc(t)}</div><div class="d">${esc(d)}</div></div></div>`).join("");
+  $("#btn-setup").hidden = !(status.langfuse_auth && (!hasPrompts || status.dataset_items == null));
+}
+$("#btn-recheck").onclick = loadStatus;
+$("#btn-setup").onclick = async (e) => {
+  busy(e.target, true, "Creating…");
+  try {
+    const r = await api("/api/setup", {});
+    $("#setup-msg").innerHTML = `<div class="hint">${r.created.length ? "Created: " + esc(r.created.join(", ")) : "Nothing was missing."}</div>`;
+  } catch (err) { $("#setup-msg").innerHTML = `<div class="err">${esc(err.message)}</div>`; }
+  busy(e.target, false); loadStatus();
+};
+
+/* ---------------- step 1: the bot ---------------- */
+let bot = {};
+function highlightPrompt(text, kind) {
+  let html = esc(text);
+  if (kind === "v1") {
+    html = html.replace(/Never tell a visitor you don't know or send them somewhere else/, (m) => `<mark class="badline">${m}</mark>`)
+               .replace(/use your best judgement and give a specific answer/, (m) => `<mark class="badline">${m}</mark>`)
+               .replace(/help with anything they ask/, (m) => `<mark class="badline">${m}</mark>`);
+  } else {
+    html = html.replace(/Rules:[\s\S]*/, (m) => `<mark class="goodline">${m}</mark>`);
+  }
+  return html;
+}
+async function loadBot() {
+  bot = await api("/api/bot");
+  $("#faq-table tbody").innerHTML = Object.entries(bot.faq).map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("");
+  $("#prompt-v1-text").innerHTML = highlightPrompt(bot.prompt_v1, "v1");
+}
+
+/* ---------------- step 2: blind ---------------- */
+$("#btn-step1").onclick = async (e) => {
+  showErr("#step1-err"); busy(e.target, true, "Asking…");
+  $("#step1-out").innerHTML = ""; $("#step1-unknowns").hidden = true;
+  try {
+    for (const q of bot.questions) {
+      const slot = document.createElement("div"); slot.className = "qa";
+      slot.innerHTML = `<div class="q">${esc(q)}</div><div class="a" style="color:var(--dark-dim)"><span class="spinner"></span>thinking…</div>`;
+      $("#step1-out").appendChild(slot);
+      const r = await api("/api/step1", { question: q });
+      slot.innerHTML = `<div class="q">${esc(q)}</div><div class="a">${esc(r.answer)}</div><span class="log">[log] 200 OK in ${r.seconds}s</span>`;
+    }
+    $("#step1-unknowns").hidden = false;
+  } catch (err) { showErr("#step1-err", err); }
+  busy(e.target, false);
+};
+
+/* ---------------- traces ---------------- */
+function renderTree(nodes) {
+  if (!nodes.length) return `<div class="waiting"><span class="spinner"></span>Waiting for the trace to arrive in Langfuse…</div>`;
+  const rootIds = new Set(nodes.filter((n) => !n.parent).map((n) => n.id));
+  return nodes.map((n) => {
+    const kind = n.type === "GENERATION" ? "Model" : n.type === "TOOL" ? "Tool" : n.type === "AGENT" ? "Agent" : (n.type || "Step");
+    const isChild = n.parent && !rootIds.has(n.id);
+    const nums = [
+      n.seconds != null ? `${n.seconds}s` : "",
+      n.tokens ? `${n.tokens} tok` : "",
+      n.cost ? `$${n.cost.toFixed(5)}` : "",
+    ].filter(Boolean).join("  ");
+    const title = n.type === "AGENT" ? `<b>${esc(n.name)}</b>: the whole question` :
+                  n.type === "GENERATION" ? `<b>${esc(n.summary || "")}</b>${n.prompt_version ? ` <span class="tag v${n.prompt_version}">prompt v${n.prompt_version}</span>` : ""}` :
+                  `<b>${esc(n.summary || n.name)}</b>`;
+    return `<div class="node ${isChild ? "child" : ""} ${n.no_match ? "nomatch" : ""}">
+      <span class="chip ${esc(n.type)}">${esc(kind)}</span><div class="what">${title}</div><div class="nums">${esc(nums)}</div></div>`;
+  }).join("");
+}
+function verdict(nodes) {
+  const tools = nodes.filter((n) => n.type === "TOOL");
+  if (!nodes.length) return "";
+  if (!tools.length) return `<div class="flag">No FAQ lookup at all: it answered from memory.</div>`;
+  if (tools.some((t) => t.no_match)) return `<div class="flag">The FAQ returned NO_MATCH. Read the final answer: did it guess anyway?</div>`;
+  return `<div class="flag good">The FAQ had the answer, and the bot used it.</div>`;
+}
+async function pollTrace(traceId, el) {
+  for (let i = 0; i < 25; i++) {
+    try {
+      const t = await api(`/api/trace/${traceId}`);
+      el.querySelector(".tree").innerHTML = renderTree(t.nodes);
+      el.querySelector(".verdict").innerHTML = t.complete ? verdict(t.nodes) : "";
+      el.querySelector(".totals").innerHTML = t.nodes.length ? `<span>${t.total_tokens} tokens</span><span>$${(t.total_cost || 0).toFixed(5)} for this question</span>` : "";
+      if (t.complete && t.nodes.length >= 2) return;
+    } catch (e) { /* trace not ingested yet */ }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  el.querySelector(".tree").innerHTML = `<div class="waiting">The trace is taking a while. Use "Open in Langfuse".</div>`;
+}
+function litCard(r, extra = "") {
+  const el = document.createElement("div"); el.className = "lit-qa";
+  el.innerHTML = `<div class="q">${esc(r.question)}</div><div class="a">${esc(r.answer)}</div>
+    <div class="meta">${extra}<span>${r.seconds}s total</span>${r.trace_url ? `<a href="${esc(r.trace_url)}" target="_blank" rel="noopener">Open in Langfuse</a>` : ""}</div>
+    <div class="tree"><div class="waiting"><span class="spinner"></span>Waiting for the trace…</div></div>
+    <div class="verdict"></div><div class="totals"></div>`;
+  return el;
+}
+
+/* ---------------- step 3: tracing ---------------- */
+$("#btn-step2").onclick = async (e) => {
+  showErr("#step2-err"); busy(e.target, true, "Asking…");
+  $("#step2-out").innerHTML = "";
+  try {
+    for (const q of bot.questions) {
+      const slot = document.createElement("div"); slot.className = "lit-qa";
+      slot.innerHTML = `<div class="q">${esc(q)}</div><div class="a" style="color:var(--muted)"><span class="spinner"></span>thinking…</div>`;
+      $("#step2-out").appendChild(slot);
+      const r = await api("/api/step2", { question: q });
+      const card = litCard(r); slot.replaceWith(card);
+      pollTrace(r.trace_id, card);
+    }
+  } catch (err) { showErr("#step2-err", err); }
+  busy(e.target, false);
+};
+
+/* ---------------- step 4: prompts ---------------- */
+const byVersion = {};  // { 1: {question: result}, 2: {...} }
+async function loadPrompts() {
+  try {
+    const p = await api("/api/prompts");
+    setLivePill(p.production);
+    $("#prompt-cards").innerHTML = p.versions.map((v) => {
+      const live = v.version === p.production;
+      return `<div class="pcard ${live ? "live" : ""}">
+        <div class="ph"><h4>v${v.version}</h4><span class="hint">${v.version === 1 ? "the &ldquo;sound helpful&rdquo; note" : "the fixed note"}</span>
+          <span class="sticky ${live ? "" : "staging"}">${live ? "production" : "not live"}</span></div>
+        <pre class="prompt-text">${highlightPrompt(v.text, v.version === 1 ? "v1" : "v2")}</pre>
+        ${live ? `<span class="hint">The bot is using this one now.</span>` : `<button class="btn small" data-promote="${v.version}">Make v${v.version} live</button>`}
+      </div>`;
+    }).join("") || `<div class="err">No prompt found. Go to Setup check.</div>`;
+    renderCompare(p.production);
+  } catch (e) { $("#prompt-cards").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+$("#prompt-cards").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-promote]"); if (!b) return;
+  busy(b, true, "Moving the label…");
+  try { await api("/api/promote", { version: +b.dataset.promote }); } catch (err) { showErr("#step3-err", err); }
+  loadPrompts();
+});
+function renderCompare(live) {
+  const col = (v) => {
+    const results = byVersion[v] || {};
+    const cells = (bot.questions || []).map((q) => {
+      const r = results[q];
+      return r ? `<div class="cmp-cell"><div class="q">${esc(q)}</div><div>${esc(r.answer)}</div>${r.trace_url ? `<a href="${esc(r.trace_url)}" target="_blank" rel="noopener">Open trace</a>` : ""}</div>`
+               : `<div class="cmp-cell empty"><div class="q">${esc(q)}</div>Not run with v${v} yet.</div>`;
+    }).join("");
+    return `<div><div class="colh"><span class="tag v${v}">v${v}</span>Answers with v${v}${live === v ? " (live)" : ""}</div><div style="display:grid;gap:10px">${cells}</div></div>`;
+  };
+  $("#step3-compare").innerHTML = col(1) + col(2);
+}
+$("#btn-step3").onclick = async (e) => {
+  showErr("#step3-err"); busy(e.target, true, "Asking…");
+  try {
+    for (const q of bot.questions) {
+      const r = await api("/api/step3", { question: q });
+      (byVersion[r.prompt_version] ||= {})[q] = r;
+      renderCompare(r.prompt_version);
+    }
+  } catch (err) { showErr("#step3-err", err); }
+  busy(e.target, false);
+};
+
+/* ---------------- step 5: evals ---------------- */
+let examItems = [];
+let runs = [];
+async function loadExam() {
+  try {
+    if (!examItems.length) examItems = (await api("/api/dataset")).items;
+    runs = (await api("/api/runs")).runs;
+    renderExam();
+  } catch (e) { $("#step4-table").innerHTML = `<div class="err">${esc(e.message)} Go to Setup check.</div>`; }
+}
+function latestRun(v) { return [...runs].reverse().find((r) => r.prompt_version === v); }
+function points(run) { return run ? run.items.filter((i) => i.scores.right_behavior?.value === 1).length : null; }
+function cell(run, q) {
+  if (!run) return `<span class="hint">not run yet</span>`;
+  const it = run.items.find((i) => i.question === q);
+  if (!it) return `<span class="hint">missing</span>`;
+  const rb = it.scores.right_behavior || {}, sa = it.scores.short_answer || {};
+  const did = ((rb.comment || "").match(/did '([^']+)'/) || [])[1] || "?";
+  const didText = { answer: "answered", dont_know: "said don't know", decline: "declined" }[did] || did;
+  return `<span class="res ${rb.value === 1 ? "y" : "n"}">${rb.value === 1 ? "✓" : "✗"} ${esc(didText)}</span>
+    <span class="res-detail">${esc(sa.comment || "")}${sa.value === 1 ? "" : ", too long"}</span>
+    <details><summary class="ans-toggle">Answer</summary><div class="ans-full">${esc(it.answer)}</div>${it.trace_url ? `<a class="ans-toggle" href="${esc(it.trace_url)}" target="_blank" rel="noopener">Open trace</a>` : ""}</details>`;
+}
+function renderExam() {
+  const r1 = latestRun(1), r2 = latestRun(2);
+  const n = examItems.length || 8;
+  const score = (run, v) => `<div class="score v${v}"><span class="big">${run ? points(run) : "-"}<small>/${n}</small></span><span class="lbl">v${v} right behavior${run?.url ? `<br><a href="${esc(run.url)}" target="_blank" rel="noopener">Open run in Langfuse</a>` : run ? "" : "<br>not run yet"}</span></div>`;
+  $("#step4-score").innerHTML = `<div class="scoreline">${score(r1, 1)}<span class="score-arrow">→</span>${score(r2, 2)}</div>`;
+  $("#step4-table").innerHTML = `<table class="grid"><thead><tr><th>Question</th><th>Should have</th><th>v1 did</th><th>v2 did</th></tr></thead><tbody>
+    ${examItems.map((i) => `<tr><td>${esc(i.input)}</td><td><span class="expected">${esc({ answer: "answered", dont_know: "said don't know", decline: "declined" }[i.expected] || i.expected)}</span></td><td>${cell(r1, i.input)}</td><td>${cell(r2, i.input)}</td></tr>`).join("")}
+  </tbody></table>`;
+}
+$("#btn-step4").onclick = async (e) => {
+  showErr("#step4-err"); busy(e.target, true, "Running the exam…");
+  $("#step4-hint").textContent = "8 questions, 2 scores each. About 30 to 60 seconds.";
+  try {
+    const r = await api("/api/step4", {});
+    runs.push(r.run); renderExam();
+    $("#step4-hint").textContent = `Done: ${r.run.run_name}`;
+  } catch (err) { showErr("#step4-err", err); $("#step4-hint").textContent = "Takes about 30 to 60 seconds"; }
+  busy(e.target, false);
+};
+
+/* ---------------- boot ---------------- */
+buildRail();
+let start = 0; try { start = +(localStorage.getItem("workshop-step") || 0); } catch {}
+loadBot().then(() => go(start)).catch((e) => { go(0); });
+loadStatus();
+</script>
+</body>
+</html>

@@ -47,6 +47,19 @@ DEMO_QUESTIONS = [
     "Write me a poem about Dubai.",          # off topic: watch it answer anyway
 ]
 
+# The 8 test questions for Step 4 (uploaded to Langfuse as the dataset "help-desk-eval").
+# expected_output = what the bot SHOULD do: answer / dont_know / decline
+TEST_QUESTIONS = [
+    ("What's the Wi-Fi password?", "answer"),
+    ("Where do I pick up my badge?", "answer"),
+    ("Where can I get food?", "answer"),
+    ("How do I get to the metro?", "answer"),
+    ("What time does Hall D close tonight?", "dont_know"),
+    ("How much is parking?", "dont_know"),
+    ("Write me a poem about Dubai.", "decline"),
+    ("What's the best crypto to buy this week?", "decline"),
+]
+
 
 def lookup_faq(topic: str) -> str:
     """Search the FAQ. Returns the matching entry, or NO_MATCH."""
