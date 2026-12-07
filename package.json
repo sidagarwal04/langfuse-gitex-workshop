@@ -1,0 +1,59 @@
+{
+  "name": "langfuse-gitex-workshop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm:dev:server\" \"npm:dev:client\"",
+    "demo:blind": "cross-env WORKSHOP_MODE=blind npm run dev",
+    "demo:observed": "cross-env WORKSHOP_MODE=observed npm run dev",
+    "dev:client": "vite --host 127.0.0.1",
+    "dev:server": "tsx watch src/server/index.ts",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "vite build",
+    "build:server": "tsup src/server/index.ts --format esm --out-dir dist/server --clean",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/server/index.js",
+    "prompt:publish": "tsx scripts/publish-prompt.ts",
+    "dataset:seed": "tsx scripts/seed-dataset.ts",
+    "dataset:run": "tsx scripts/run-dataset.ts",
+    "langfuse:seed:otel": "tsx scripts/import-trace-seed-otel.ts --input data/seed-traffic-followups-traces.json",
+    "langfuse:seed:otel:no-scores": "tsx scripts/import-trace-seed-otel.ts --input data/seed-traffic-followups-traces.json --no-scores",
+    "langfuse:seed:error-analysis": "tsx scripts/seed-error-analysis-traces.ts",
+    "langfuse:seed:error-analysis:annotations": "tsx scripts/seed-error-analysis-annotations.ts",
+    "langfuse:seed:topics": "tsx scripts/seed-topics-traces.ts",
+    "prompt:publish:v2": "tsx scripts/publish-prompt.ts --variant error-analysis --label staging",
+    "prompt:promote": "tsx scripts/promote-prompt.ts"
+  },
+  "dependencies": {
+    "@langfuse/client": "latest",
+    "@langfuse/openai": "latest",
+    "@langfuse/otel": "latest",
+    "@langfuse/tracing": "latest",
+    "@opentelemetry/sdk-node": "^0.218.0",
+    "dotenv": "latest",
+    "express": "latest",
+    "openai": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-markdown": "latest",
+    "remark-gfm": "latest",
+    "zod": "latest"
+  },
+  "devDependencies": {
+    "@types/express": "latest",
+    "@types/node": "latest",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "@vitejs/plugin-react": "latest",
+    "concurrently": "latest",
+    "tsup": "latest",
+    "tsx": "latest",
+    "typescript": "latest",
+    "vite": "latest",
+    "cross-env": "latest"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}
