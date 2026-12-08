@@ -17,7 +17,7 @@ pip install -r requirements.txt
 python workshop_ui.py      # opens http://127.0.0.1:5055
 ```
 
-Use the left rail or the arrow keys to move between steps. Step 0 checks your keys and creates the prompts and dataset if they're missing. The terminal scripts below still work if you prefer them.
+Use the left rail or the arrow keys to move between steps. Step A ("Prepare everything") does all the setup in one click: it creates the prompts and the exam, makes the original prompt live and records the "before" score. The terminal scripts below still work if you prefer them.
 
 ---
 

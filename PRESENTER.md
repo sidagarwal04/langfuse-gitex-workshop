@@ -8,13 +8,13 @@ pip install -r requirements.txt   # adds Flask for the UI
 python workshop_ui.py             # opens http://127.0.0.1:5055
 ```
 
-Day before, in the UI:
-1. **Step 0 (Setup check):** everything green. If prompts or dataset are missing, click "Create prompts and dataset".
-2. **Step 5:** with v1 live, click "Run the exam on the live prompt". This records the v1 score.
-3. Rehearse Steps 2 to 5.
-4. **Step 4:** click "Make v1 live". Back in Step 0, check "v1 is live" is green.
+In the UI:
+1. **Step A (Prepare):** click "Prepare everything". It checks the keys, stores both prompts, writes the exam, makes the original prompt live, records the "before" score and clears the screen. Do this the night before.
+2. Rehearse Steps 1 to 6.
+3. Right before you go on stage, click "Prepare everything" again. It skips what already exists, puts the original prompt back live and clears your rehearsal results.
+4. **Step B (Setup check):** everything green.
 
-Exam results are saved in `.workshop_runs.json`, so the v1 score is still there after a restart.
+On screen the prompts are called **Original** (Langfuse version 1) and **Fixed** (Langfuse version 2). The exam runs show up in Langfuse as `original-prompt HH:MM` and `fixed-prompt HH:MM`.
 
 On stage: Steps 1 to 6 in order, arrow keys to move. Browser zoom 125%.
 

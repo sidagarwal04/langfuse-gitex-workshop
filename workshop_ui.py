@@ -331,8 +331,8 @@ def runs():
 def run_step4():
     try:
         version = production_version()
-        label = "baseline" if version == 1 else "with-rules"
-        run_name = f"v{version}-{label} {datetime.now().strftime('%H:%M')}"
+        label = {1: "original-prompt", 2: "fixed-prompt"}.get(version, f"version-{version}")
+        run_name = f"{label} {datetime.now().strftime('%H:%M')}"
         result = langfuse.get_dataset(DATASET_NAME).run_experiment(
             name="help-desk",
             run_name=run_name,
@@ -370,6 +370,14 @@ def run_step4():
 def clear_runs():
     save_runs([])
     return ok()
+
+
+@app.post("/api/runs/reset")
+def reset_runs():
+    """Before the show: keep only the latest v1 ("before") score, hide rehearsal runs."""
+    v1_runs = [r for r in load_runs() if r.get("prompt_version") == 1]
+    save_runs(v1_runs[-1:])
+    return ok(kept=len(v1_runs[-1:]))
 
 
 if __name__ == "__main__":
