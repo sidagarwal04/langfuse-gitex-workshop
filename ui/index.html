@@ -98,6 +98,7 @@
   .btn:hover { filter: brightness(1.15); }
   .btn:disabled { opacity: 0.5; cursor: progress; }
   .btn.lamp { background: var(--lamp); color: var(--ink); }
+  .btn.danger { background: var(--bug); }
   .btn.ghost { background: var(--card); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line); }
   .btn.small { padding: 7px 12px; font-size: 0.85rem; border-radius: 8px; }
   .btn.big { padding: 16px 28px; font-size: 1.1rem; }
@@ -408,6 +409,7 @@
   @media (prefers-reduced-motion: no-preference) { .sl.on { animation: slIn 0.25s ease-out; } }
   @keyframes slIn { from { opacity: 0.4; } to { opacity: 1; } }
 
+  body.no-cursor, body.no-cursor * { cursor: none !important; }
   .pager { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
 
   @media (max-width: 1100px) {
@@ -1043,6 +1045,41 @@ alerts      none fired</pre>
       <p class="codenote">All the code: <a href="https://github.com/sidagarwal04/langfuse-gitex-workshop" target="_blank" rel="noopener">github.com/sidagarwal04/langfuse-gitex-workshop</a></p>
     </section>
 
+    <!-- C CLEAN UP -->
+    <section class="step" data-num="C" data-group="After the workshop" data-title="Clean up" data-sub="Optional, presenter only">
+      <div class="step-head">
+        <h2>Clean up</h2>
+        <p>Deletes what the workshop put into Langfuse and resets this laptop, so the next run starts from scratch.</p>
+      </div>
+      <div class="cols">
+        <div class="explain">
+          <h3>What gets deleted</h3>
+          <ul>
+            <li><b>Traces</b>: every demo question and every exam run. Other traces in the project are left alone.</li>
+            <li><b>Both prompts</b>: the original and the fixed one, every version.</li>
+            <li><b>The exam questions</b>: all 8.</li>
+            <li><b>This laptop</b>: the saved scores, and which step and slide the page was on.</li>
+          </ul>
+          <h3>What it can't delete</h3>
+          <p>The empty exam and its old run history stay in Langfuse. To remove those too: Langfuse, Datasets, help-desk-eval, Delete.</p>
+          <h3>To run the workshop again</h3>
+          <p>Go to Step A and click "Prepare everything". It recreates the prompts and the exam, then records a new "before" score.</p>
+          <h3>After the event</h3>
+          <p>Delete the Langfuse API key and the OpenAI key you made for the demo.</p>
+        </div>
+        <div>
+          <ol class="tasks" id="clean-tasks"></ol>
+          <label class="opt"><input type="checkbox" id="clean-confirm"> I understand this can't be undone</label>
+          <div class="actions" style="margin-top:14px">
+            <button class="btn danger" id="btn-clean" disabled>Delete everything</button>
+            <button class="btn ghost" id="btn-clean-preview">Count again</button>
+          </div>
+          <div id="clean-done"></div>
+        </div>
+      </div>
+      <p class="codenote">Deleted traces can take a few minutes to disappear from the Langfuse UI.</p>
+    </section>
+
     <div class="pager">
       <button class="btn ghost" id="prev">Back</button>
       <button class="btn" id="next">Next step</button>
@@ -1096,6 +1133,8 @@ function go(i) {
   window.scrollTo({ top: 0 });
   const id = steps[current].dataset.num;
   if (id === "0") requestAnimationFrame(fitDeck);
+  if (id === "C") previewClean();
+  if (id !== "0") document.body.classList.remove("no-cursor");
   if (id === "B") loadStatus();
   if (id === "4") loadPrompts();
   if (id === "5") loadExam();
@@ -1452,9 +1491,75 @@ new ResizeObserver(fitDeck).observe($("#stage"));
 document.addEventListener("fullscreenchange", () => requestAnimationFrame(fitDeck));
 showSlide(slide);
 
+
+/* ---------------- C: clean up ---------------- */
+const CLEAN = [
+  ["traces", "Delete the workshop's traces"],
+  ["prompts", "Delete both prompts"],
+  ["dataset", "Empty the exam"],
+  ["local", "Clear the scores saved on this laptop"],
+  ["browser", "Reset this browser", "Back to Step A and slide 1"],
+];
+function renderClean(state = {}) {
+  $("#clean-tasks").innerHTML = CLEAN.map(([id, title, sub]) => {
+    const st = state[id] || { s: "todo" };
+    const icon = { todo: "", running: `<span class="spinner" style="margin:0"></span>`, done: "✓", skip: "–", fail: "✗" }[st.s];
+    return `<li class="task ${st.s}"><span class="ic">${icon}</span><div><div class="tt">${esc(title)}</div><div class="d">${esc(st.d || sub || "")}</div></div></li>`;
+  }).join("");
+}
+async function previewClean() {
+  $("#clean-done").innerHTML = "";
+  renderClean({ traces: { s: "todo", d: "Counting…" } });
+  try {
+    const p = await api("/api/cleanup/preview");
+    const n = (x, one, many) => `${x} ${x === 1 ? one : many}`;
+    renderClean({
+      traces: { s: "todo", d: `${n(p.traces, "trace", "traces")} found` },
+      prompts: { s: "todo", d: p.prompt_versions.length ? `${n(p.prompt_versions.length, "version", "versions")} found` : "None found" },
+      dataset: { s: "todo", d: `${n(p.dataset_items, "question", "questions")} found` },
+      local: { s: "todo", d: `${n(p.local_runs, "saved exam run", "saved exam runs")}` },
+    });
+  } catch (e) { renderClean({ traces: { s: "fail", d: e.message } }); }
+}
+$("#btn-clean-preview").onclick = previewClean;
+$("#clean-confirm").onchange = (e) => { $("#btn-clean").disabled = !e.target.checked; };
+$("#btn-clean").onclick = async (e) => {
+  const btn = e.target; busy(btn, true, "Deleting…");
+  const state = {}; const set = (id, s, d) => { state[id] = { s, d }; renderClean(state); };
+  const label = { traces: ["trace", "traces"], prompts: ["prompt", "prompts"], dataset: ["question", "questions"], local: ["saved run", "saved runs"] };
+  let failed = false;
+  for (const id of ["traces", "prompts", "dataset", "local"]) {
+    set(id, "running");
+    try {
+      const r = await api(`/api/cleanup/${id}`, {});
+      if (id === "prompts") set(id, r.deleted ? "done" : "skip", r.deleted ? "Deleted every version" : "Nothing to delete");
+      else set(id, r.deleted ? "done" : "skip", r.deleted ? `Deleted ${r.deleted} ${label[id][r.deleted === 1 ? 0 : 1]}` : "Nothing to delete");
+    } catch (err) { set(id, "fail", err.message); failed = true; }
+  }
+  set("browser", "running");
+  try { localStorage.removeItem("workshop-step"); localStorage.removeItem("workshop-slide"); } catch {}
+  resetStage(); runs = []; examItems = []; examLoaded = false; setLive(null); showSlide(0);
+  set("browser", "done", "Step A and slide 1 next time");
+  $("#clean-confirm").checked = false;
+  $("#clean-done").innerHTML = failed
+    ? `<div class="err">Some parts failed. Read the red rows, then click "Delete everything" again.</div>`
+    : `<div class="ready">All clean. To run it again, go to Step A and click "Prepare everything".</div>`;
+  busy(btn, false); btn.disabled = true;
+};
+
+/* hide the mouse on the slides: after 1.5s still, or on any key */
+let cursorTimer;
+document.addEventListener("mousemove", () => {
+  document.body.classList.remove("no-cursor");
+  clearTimeout(cursorTimer);
+  cursorTimer = setTimeout(() => { if (isDeck()) document.body.classList.add("no-cursor"); }, 1500);
+});
+document.addEventListener("keydown", () => { if (isDeck()) document.body.classList.add("no-cursor"); }, true);
+
 /* ---------------- boot ---------------- */
 buildRail();
 renderTasks();
+renderClean();
 let start = 0; try { start = +(localStorage.getItem("workshop-step") || 0); } catch {}
 loadBot().catch(() => {}).finally(() => go(start));
 api("/api/status").then((st) => { pill("#pill-openai", st.openai_key); pill("#pill-lf", st.langfuse_auth); setLive(st.production_version); }).catch(() => {});

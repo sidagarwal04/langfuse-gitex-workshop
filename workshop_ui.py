@@ -177,9 +177,11 @@ def setup():
                                    commit_message="v2: stick to the FAQ, stay on topic, keep it short")
             created.append("prompt help-desk v1 (production) and v2 (staging)")
         try:
-            langfuse.get_dataset(DATASET_NAME)
+            existing = len(langfuse.get_dataset(DATASET_NAME).items)
         except Exception:
             langfuse.create_dataset(name=DATASET_NAME, description="8 visitor questions with the expected behavior")
+            existing = 0
+        if existing == 0:  # new, or emptied by Clean up
             for question, expected in TEST_QUESTIONS:
                 langfuse.create_dataset_item(dataset_name=DATASET_NAME, input=question, expected_output=expected)
             created.append(f"dataset {DATASET_NAME} ({len(TEST_QUESTIONS)} items)")
@@ -370,6 +372,79 @@ def run_step4():
 def clear_runs():
     save_runs([])
     return ok()
+
+
+# ---------------------------------------------------------------- clean up (optional, after the workshop)
+
+TRACE_ROOTS = ("help-desk", "experiment-item-run")  # live demo questions and exam runs
+
+
+def workshop_trace_ids():
+    ids = set()
+    for name in TRACE_ROOTS:
+        cursor = None
+        for _ in range(100):
+            page = langfuse.api.observations.get_many(
+                name=name, is_root_observation=True, fields="core", limit=100, cursor=cursor
+            )
+            ids.update(o.trace_id for o in page.data if o.trace_id)
+            cursor = page.meta.cursor if page.meta else None
+            if not cursor or not page.data:
+                break
+    return sorted(ids)
+
+
+@app.get("/api/cleanup/preview")
+def cleanup_preview():
+    """Count what Clean up would delete, without deleting anything."""
+    try:
+        traces = len(workshop_trace_ids())
+    except Exception as exc:
+        return fail(exc)
+    versions = [v for v in (1, 2) if _has_version(v)]
+    try:
+        items = len(langfuse.get_dataset(DATASET_NAME).items)
+    except Exception:
+        items = 0
+    return ok(traces=traces, prompt_versions=versions, dataset_items=items, local_runs=len(load_runs()))
+
+
+def _has_version(version):
+    try:
+        get_prompt(version=version)
+        return True
+    except Exception:
+        return False
+
+
+@app.post("/api/cleanup/<part>")
+def cleanup(part):
+    try:
+        if part == "traces":
+            ids = workshop_trace_ids()
+            for i in range(0, len(ids), 100):
+                langfuse.api.trace.delete_multiple(trace_ids=ids[i:i + 100])
+            return ok(deleted=len(ids))
+        if part == "prompts":
+            if not any(_has_version(v) for v in (1, 2)) and production_version() is None:
+                return ok(deleted=0)
+            langfuse.api.prompts.delete(PROMPT_NAME)  # every version
+            return ok(deleted=1)
+        if part == "dataset":
+            try:
+                items = langfuse.get_dataset(DATASET_NAME).items
+            except Exception:
+                return ok(deleted=0)
+            for item in items:
+                langfuse.api.dataset_items.delete(item.id)
+            return ok(deleted=len(items))
+        if part == "local":
+            count = len(load_runs())
+            save_runs([])
+            return ok(deleted=count)
+        return fail(f"Unknown part: {part}", 404)
+    except Exception as exc:
+        return fail(exc)
 
 
 @app.post("/api/runs/reset")

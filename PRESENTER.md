@@ -85,3 +85,10 @@ The terminal flow below still works if the UI misbehaves.
 - **Other frameworks?** Langfuse has integrations for LangChain, LlamaIndex, OpenAI Agents and more, and any OpenTelemetry instrumentation works.
 - **Does it slow my app down?** Traces are sent in the background in batches. Your request doesn't wait on Langfuse.
 - **Self-hosting?** Langfuse is open source and can be self-hosted. The same code works, only the keys and base URL change.
+
+## Clean up (optional, Step C)
+
+Step C in the UI deletes the workshop's traces, both prompts and the 8 exam questions, clears the scores saved on this laptop and resets the browser. Tick the confirm box, then "Delete everything". To run the workshop again, go to Step A and click "Prepare everything".
+
+It can't delete the dataset itself or its old experiment runs (the Langfuse API doesn't allow it). For a fully empty project: Langfuse, Datasets, help-desk-eval, Delete.
+
