@@ -12,7 +12,7 @@ import json
 import os
 import time
 import webbrowser
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -382,6 +382,9 @@ TRACE_ROOTS = ("help-desk", "experiment-item-run")  # live demo questions and ex
 RUN_NAME_HINTS = ("help-desk", "original-prompt", "fixed-prompt", "version-", "v1-", "v2-")
 
 
+SINCE = datetime(2024, 1, 1, tzinfo=timezone.utc)  # the experiments API needs a start time; this covers everything
+
+
 def _pages(fetch, **kwargs):
     cursor = None
     for _ in range(200):
@@ -399,7 +402,7 @@ def workshop_experiments():
     except Exception:
         dataset_id = None
     return [
-        e for e in _pages(langfuse.api.experiments.list)
+        e for e in _pages(langfuse.api.experiments.list, from_start_time=SINCE)
         if (dataset_id and e.dataset_id == dataset_id) or (e.name or "").startswith(RUN_NAME_HINTS)
     ]
 
@@ -408,7 +411,7 @@ def workshop_trace_ids():
     ids = set()
     # Langfuse's recommended route: every experiment item points at the trace to delete
     for exp in workshop_experiments():
-        ids.update(i.trace_id for i in _pages(langfuse.api.experiments.list_items, experiment_id=exp.id) if i.trace_id)
+        ids.update(i.trace_id for i in _pages(langfuse.api.experiments.list_items, experiment_id=exp.id, from_start_time=SINCE) if i.trace_id)
     for name in TRACE_ROOTS:
         cursor = None
         for _ in range(100):
