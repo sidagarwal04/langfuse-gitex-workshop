@@ -19,7 +19,7 @@ On screen the prompts are called **Original** (Langfuse version 1) and **Fixed**
 On stage: start at **Step 0 (Why this matters)**, 13 context slides adapted from the GITEX talk, then Steps 1 to 6.
 - Arrow keys or a presentation clicker (Page Up / Page Down) move through the slides, then roll straight into Step 1.
 - **F** puts the slides in full screen for the projector.
-- **N** shows or hides speaker notes on every step and slide. They are hidden by default, so the audience never sees them unless you press N.
+- **N** shows or hides the speaker notes under the slides. They are hidden by default. The short "Note:" lines on Steps 1 to 5 are always visible and written for the audience.
 - The last slide has a "Start with Step 1" button.
 
 Browser zoom 125% for Steps 1 to 6.
