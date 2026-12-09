@@ -821,7 +821,7 @@ alerts      none fired</pre>
             <li>Puts both prompts into Langfuse: the <b>original</b> ("sound helpful", buggy) and the <b>fixed</b> one.</li>
             <li>Writes the 8-question exam for Step C5.</li>
             <li>Makes the original prompt live, so the bugs show up in the demo.</li>
-            <li>Runs the exam once with the original prompt. That's the "before" score you compare against at the end.</li>
+            <li>Optional: records a backup "before" score, in case the Wi-Fi is slow during the demo.</li>
             <li>Clears earlier results from the screen, so the demo starts fresh.</li>
           </ul>
           <h3>When to click it</h3>
@@ -830,7 +830,7 @@ alerts      none fired</pre>
         <div>
           <div class="actions">
             <button class="btn big" id="btn-prepare">Prepare everything</button>
-            <label class="opt"><input type="checkbox" id="opt-rebaseline"> Record the "before" score again</label>
+            <label class="opt"><input type="checkbox" id="opt-rebaseline"> Also record a backup "before" score</label>
           </div>
           <div id="prep-ready"></div>
           <ol class="tasks" id="prep-tasks"></ol>
@@ -853,8 +853,7 @@ alerts      none fired</pre>
             <li><b>Both prompts</b>: original and fixed, stored in Langfuse.</li>
             <li><b>Original is live</b>: otherwise Step C2 has no bug to show.</li>
             <li><b>The exam</b>: 8 questions.</li>
-            <li><b>"Before" score</b>: recorded, so Step C5 has something to compare against.</li>
-          </ul>
+                      </ul>
         </div>
         <div>
           <ol class="tasks" id="checks"><li class="hint"><span class="spinner"></span>Checking…</li></ol>
@@ -1066,7 +1065,7 @@ alerts      none fired</pre>
           </div><span class="ar">→</span>
           <div class="n good"><b>A score out of 8</b><span>saved in Langfuse, compared prompt against prompt</span></div>
         </div>
-        <figcaption><b>Same exam, two prompts.</b> The "before" score was recorded with the original prompt. Run it now with the fixed one and compare answer by answer.</figcaption>
+        <figcaption><b>Same exam, two prompts.</b> Run it with the original prompt live, then switch to the fixed prompt and run it again. Only the label changes.</figcaption>
       </figure>
       <div class="cols">
         <div class="explain">
@@ -1082,6 +1081,9 @@ alerts      none fired</pre>
         </div>
         <div>
           <div class="actions">
+            <span class="hint">Live prompt:</span>
+            <button class="btn ghost small" data-c5="1">Original</button>
+            <button class="btn ghost small" data-c5="2">Fixed</button>
             <button class="btn" id="btn-step4">Run the exam on the live prompt</button>
             <span class="hint" id="step4-hint">Takes about 30 to 60 seconds</span>
           </div>
@@ -1248,7 +1250,7 @@ function go(i) {
   if (id !== "0") document.body.classList.remove("no-cursor");
   if (id === "B") loadStatus();
   if (id === "4") loadPrompts();
-  if (id === "5") loadExam();
+  if (id === "5") { loadExam(); api("/api/prompts").then((p) => markC5(p.production)).catch(() => {}); }
 }
 $("#prev").onclick = () => go(current - 1);
 $("#next").onclick = () => go(current === steps.length - 1 ? 0 : current + 1);
@@ -1283,7 +1285,7 @@ const TASKS = [
   ["prompts", "Store both prompts in Langfuse", "The original and the fixed one"],
   ["dataset", "Write the 8-question exam"],
   ["live", "Make the original prompt live", "So the bugs show up in the demo"],
-  ["baseline", "Record the \"before\" score", "Runs the exam with the original prompt. About 30 to 60 seconds."],
+  ["baseline", "Backup \"before\" score", "Only if the box above is ticked"],
   ["reset", "Start fresh", "Clears earlier results from every step"],
 ];
 function renderTasks(state = {}) {
@@ -1324,7 +1326,9 @@ $("#btn-prepare").onclick = async (e) => {
 
     set("baseline", "running");
     const existing = (await api("/api/runs")).runs.filter((r) => r.prompt_version === 1);
-    if (existing.length && !$("#opt-rebaseline").checked) {
+    if (!$("#opt-rebaseline").checked) {
+      set("baseline", "skip", "Skipped. Both scores are recorded live in Step C5.");
+    } else if (false) {
       const last = existing[existing.length - 1];
       set("baseline", "skip", "Already recorded. The score is revealed in Step C5.");
     } else {
@@ -1333,7 +1337,7 @@ $("#btn-prepare").onclick = async (e) => {
     }
 
     set("reset", "running");
-    await api("/api/runs/reset", {});
+    await api($("#opt-rebaseline").checked ? "/api/runs/reset" : "/api/runs/clear", {});
     resetStage(); runs = []; examLoaded = false;
     set("reset", "done", "Every step starts empty");
     $("#prep-ready").innerHTML = `<div class="ready">All set.</div><button class="btn" id="btn-to-c">Next: Setup check</button>`;
@@ -1361,7 +1365,6 @@ async function loadStatus() {
     [hasPrompts, "Both prompts stored", hasPrompts ? "Original and fixed" : "Missing. Run Prepare."],
     [st.production_version === 1, "Original prompt is live", st.production_version ? `Live now: ${pname(st.production_version)}` : "Nothing is live. Run Prepare."],
     [st.dataset_items === 8, "The exam", st.dataset_items == null ? "Missing. Run Prepare." : `${st.dataset_items} questions`],
-    [!!v1Run, "\"Before\" score recorded", v1Run ? "Recorded. Revealed in Step C5." : "Missing. Run Prepare."],
   ];
   $("#checks").innerHTML = rows.map(([g, t, d]) => `
     <li class="task ${g ? "done" : "fail"}"><span class="ic">${g ? "✓" : "✗"}</span><div><div class="tt">${esc(t)}</div><div class="d">${esc(d)}</div></div></li>`).join("");
@@ -1547,6 +1550,12 @@ function renderExam() {
     ${examItems.map((i) => `<tr><td>${esc(i.input)}</td><td><span class="expected">${esc(DID[i.expected] || i.expected)}</span></td><td>${cell(r1, i.input)}</td><td>${cell(r2, i.input)}</td></tr>`).join("")}
   </tbody></table>`;
 }
+function markC5(v) { document.querySelectorAll("[data-c5]").forEach((b) => b.classList.toggle("ghost", +b.dataset.c5 !== v)); }
+document.querySelectorAll("[data-c5]").forEach((b) => b.onclick = async () => {
+  showErr("#step4-err"); busy(b, true, "Switching…");
+  try { await api("/api/promote", { version: +b.dataset.c5 }); setLive(+b.dataset.c5); } catch (err) { showErr("#step4-err", err); }
+  busy(b, false); markC5(+b.dataset.c5);
+});
 $("#btn-step4").onclick = async (e) => {
   showErr("#step4-err"); busy(e.target, true, "Running the exam…");
   $("#step4-hint").textContent = "8 questions, 2 marks each. About 30 to 60 seconds.";
