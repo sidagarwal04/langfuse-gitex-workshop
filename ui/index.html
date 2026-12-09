@@ -491,62 +491,6 @@
 
   <main id="main">
 
-    <!-- A PREPARE -->
-    <section class="step" data-num="A" data-group="Setup" data-title="Prepare" data-sub="Everything in one click">
-      <div class="step-head">
-        <h2>Prepare everything</h2>
-        <p>One click sets up the whole demo. Safe to click again: it skips what already exists and starts the demo fresh.</p>
-      </div>
-      <div class="cols">
-        <div class="explain">
-          <h3>What this does</h3>
-          <ul>
-            <li>Checks that the OpenAI and Langfuse keys work.</li>
-            <li>Puts both prompts into Langfuse: the <b>original</b> ("sound helpful", buggy) and the <b>fixed</b> one.</li>
-            <li>Writes the 8-question exam for Step C5.</li>
-            <li>Makes the original prompt live, so the bugs show up in the demo.</li>
-            <li>Runs the exam once with the original prompt. That's the "before" score you compare against at the end.</li>
-            <li>Clears earlier results from the screen, so the demo starts fresh.</li>
-          </ul>
-          <h3>When to click it</h3>
-          <p>Before the demo, and again any time you want a fresh start.</p>
-        </div>
-        <div>
-          <div class="actions">
-            <button class="btn big" id="btn-prepare">Prepare everything</button>
-            <label class="opt"><input type="checkbox" id="opt-rebaseline"> Record the "before" score again</label>
-          </div>
-          <div id="prep-ready"></div>
-          <ol class="tasks" id="prep-tasks"></ol>
-        </div>
-      </div>
-      <p class="codenote">Code for this step: <a data-file="setup_langfuse.py">setup_langfuse.py</a> and <a data-file="promote.py">promote.py</a></p>
-    </section>
-
-    <!-- B SETUP CHECK -->
-    <section class="step" data-num="B" data-title="Setup check" data-sub="Everything green?">
-      <div class="step-head">
-        <h2>Setup check</h2>
-        <p>A last look before you start. If anything is red, go back to Prepare.</p>
-      </div>
-      <div class="cols">
-        <div class="explain">
-          <h3>What should be green</h3>
-          <ul>
-            <li><b>Keys</b>: the bot needs OpenAI to think and Langfuse to record.</li>
-            <li><b>Both prompts</b>: original and fixed, stored in Langfuse.</li>
-            <li><b>Original is live</b>: otherwise Step C2 has no bug to show.</li>
-            <li><b>The exam</b>: 8 questions.</li>
-            <li><b>"Before" score</b>: recorded, so Step C5 has something to compare against.</li>
-          </ul>
-        </div>
-        <div>
-          <ol class="tasks" id="checks"><li class="hint"><span class="spinner"></span>Checking…</li></ol>
-          <div class="actions"><button class="btn ghost" id="btn-recheck">Check again</button></div>
-        </div>
-      </div>
-    </section>
-
     <!-- 0 CONTEXT DECK -->
     <section class="step deck-step" data-num="0" data-group="C" data-group-title="Let's get started" data-title="Why this matters" data-sub="Setting the scene">
       <div class="stage" id="stage">
@@ -861,6 +805,62 @@ alerts      none fired</pre>
         </div>
       </div>
       <p class="codenote">Code for this step: <a data-file="helpdesk.py">helpdesk.py</a></p>
+    </section>
+
+    <!-- A PREPARE -->
+    <section class="step" data-num="A" data-title="Prepare" data-sub="Everything in one click">
+      <div class="step-head">
+        <h2>Prepare everything</h2>
+        <p>One click sets up the whole demo. Safe to click again: it skips what already exists and starts the demo fresh.</p>
+      </div>
+      <div class="cols">
+        <div class="explain">
+          <h3>What this does</h3>
+          <ul>
+            <li>Checks that the OpenAI and Langfuse keys work.</li>
+            <li>Puts both prompts into Langfuse: the <b>original</b> ("sound helpful", buggy) and the <b>fixed</b> one.</li>
+            <li>Writes the 8-question exam for Step C5.</li>
+            <li>Makes the original prompt live, so the bugs show up in the demo.</li>
+            <li>Runs the exam once with the original prompt. That's the "before" score you compare against at the end.</li>
+            <li>Clears earlier results from the screen, so the demo starts fresh.</li>
+          </ul>
+          <h3>When to click it</h3>
+          <p>Before the demo, and again any time you want a fresh start.</p>
+        </div>
+        <div>
+          <div class="actions">
+            <button class="btn big" id="btn-prepare">Prepare everything</button>
+            <label class="opt"><input type="checkbox" id="opt-rebaseline"> Record the "before" score again</label>
+          </div>
+          <div id="prep-ready"></div>
+          <ol class="tasks" id="prep-tasks"></ol>
+        </div>
+      </div>
+      <p class="codenote">Code for this step: <a data-file="setup_langfuse.py">setup_langfuse.py</a> and <a data-file="promote.py">promote.py</a></p>
+    </section>
+
+    <!-- B SETUP CHECK -->
+    <section class="step" data-num="B" data-title="Setup check" data-sub="Everything green?">
+      <div class="step-head">
+        <h2>Setup check</h2>
+        <p>A last look before you start. If anything is red, go back to Prepare.</p>
+      </div>
+      <div class="cols">
+        <div class="explain">
+          <h3>What should be green</h3>
+          <ul>
+            <li><b>Keys</b>: the bot needs OpenAI to think and Langfuse to record.</li>
+            <li><b>Both prompts</b>: original and fixed, stored in Langfuse.</li>
+            <li><b>Original is live</b>: otherwise Step C2 has no bug to show.</li>
+            <li><b>The exam</b>: 8 questions.</li>
+            <li><b>"Before" score</b>: recorded, so Step C5 has something to compare against.</li>
+          </ul>
+        </div>
+        <div>
+          <ol class="tasks" id="checks"><li class="hint"><span class="spinner"></span>Checking…</li></ol>
+          <div class="actions"><button class="btn ghost" id="btn-recheck">Check again</button></div>
+        </div>
+      </div>
     </section>
 
     <!-- 2 FLYING BLIND -->
@@ -1224,11 +1224,12 @@ document.querySelectorAll("a[data-file]").forEach((a) => { a.href = REPO + a.dat
 const steps = [...document.querySelectorAll("section.step")];
 let current = 0;
 function buildRail() {
+  const cStart = steps.findIndex((st) => st.dataset.num === "0"), dIdx = steps.findIndex((st) => st.dataset.num === "D");
   $("#rail").innerHTML = steps.map((s, i) => `
     ${s.dataset.group ? (s.dataset.groupTitle
         ? `<li class="group stage-group"><span class="gnum">${esc(s.dataset.group)}</span>${esc(s.dataset.groupTitle)}</li>`
         : `<li class="group">${esc(s.dataset.group)}</li>`) : ""}
-    <li class="${/[A-Z]/.test(s.dataset.num) ? "prep" : "in-c"}"><button data-go="${i}"><span class="num">${/[A-Z]/.test(s.dataset.num) ? "" : "C"}${esc(s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
+    <li class="${/[A-Z]/.test(s.dataset.num) ? "prep" : ""} ${i >= cStart && i < dIdx ? "in-c" : ""}"><button data-go="${i}"><span class="num">${/[A-Z]/.test(s.dataset.num) ? "" : "C"}${esc(s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
   $("#rail").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
 }
 function go(i) {
@@ -1325,18 +1326,18 @@ $("#btn-prepare").onclick = async (e) => {
     const existing = (await api("/api/runs")).runs.filter((r) => r.prompt_version === 1);
     if (existing.length && !$("#opt-rebaseline").checked) {
       const last = existing[existing.length - 1];
-      set("baseline", "skip", `Already recorded: ${last.items.filter((i) => i.scores.right_behavior?.value === 1).length}/${last.items.length}. Tick the box to record it again.`);
+      set("baseline", "skip", "Already recorded. The score is revealed in Step C5.");
     } else {
       const run = (await api("/api/step4", {})).run;
-      set("baseline", "done", `The original prompt scored ${run.items.filter((i) => i.scores.right_behavior?.value === 1).length}/${run.items.length}`);
+      set("baseline", "done", "Recorded. The score is revealed in Step C5.");
     }
 
     set("reset", "running");
     await api("/api/runs/reset", {});
     resetStage(); runs = []; examLoaded = false;
     set("reset", "done", "Every step starts empty");
-    $("#prep-ready").innerHTML = `<div class="ready">All set. Start with Step C.</div><button class="btn" id="btn-to-c">Take me to Step C</button>`;
-    $("#btn-to-c").onclick = () => go(steps.findIndex((st) => st.dataset.num === "0"));
+    $("#prep-ready").innerHTML = `<div class="ready">All set.</div><button class="btn" id="btn-to-c">Next: Setup check</button>`;
+    $("#btn-to-c").onclick = () => go(steps.findIndex((st) => st.dataset.num === "B"));
   } catch (err) {
     const running = Object.entries(state).find(([, v]) => v.s === "running");
     if (running) set(running[0], "fail", err.message);
@@ -1360,7 +1361,7 @@ async function loadStatus() {
     [hasPrompts, "Both prompts stored", hasPrompts ? "Original and fixed" : "Missing. Run Prepare."],
     [st.production_version === 1, "Original prompt is live", st.production_version ? `Live now: ${pname(st.production_version)}` : "Nothing is live. Run Prepare."],
     [st.dataset_items === 8, "The exam", st.dataset_items == null ? "Missing. Run Prepare." : `${st.dataset_items} questions`],
-    [!!v1Run, "\"Before\" score recorded", v1Run ? `${v1Run.items.filter((i) => i.scores.right_behavior?.value === 1).length}/${v1Run.items.length} with the original prompt` : "Missing. Run Prepare."],
+    [!!v1Run, "\"Before\" score recorded", v1Run ? "Recorded. Revealed in Step C5." : "Missing. Run Prepare."],
   ];
   $("#checks").innerHTML = rows.map(([g, t, d]) => `
     <li class="task ${g ? "done" : "fail"}"><span class="ic">${g ? "✓" : "✗"}</span><div><div class="tt">${esc(t)}</div><div class="d">${esc(d)}</div></div></li>`).join("");
@@ -1611,7 +1612,7 @@ const CLEAN = [
   ["prompts", "Delete both prompts"],
   ["dataset", "Empty the exam"],
   ["local", "Clear the scores saved on this laptop"],
-  ["browser", "Reset this browser", "Back to Step A and slide 1"],
+  ["browser", "Reset this browser", "Back to the first slide"],
 ];
 function renderClean(state = {}) {
   $("#clean-tasks").innerHTML = CLEAN.map(([id, title, sub]) => {
@@ -1652,12 +1653,12 @@ $("#btn-clean").onclick = async (e) => {
   set("browser", "running");
   try { localStorage.removeItem("workshop-step"); localStorage.removeItem("workshop-slide"); } catch {}
   resetStage(); runs = []; examItems = []; examLoaded = false; setLive(null); showSlide(0);
-  set("browser", "done", "Step A and slide 1 next time");
+  set("browser", "done", "Back to the first slide next time");
   $("#clean-confirm").checked = false;
   $("#clean-done").innerHTML = failed
     ? `<div class="err">Some parts failed. Read the red rows, then click "Delete everything" again.</div>`
     : `<div class="ready">All clean. To run the workshop again, start with Step A.</div><button class="btn" id="btn-to-a">Take me to Step A</button>`;
-  $("#btn-to-a")?.addEventListener("click", () => go(0));
+  $("#btn-to-a")?.addEventListener("click", () => go(steps.findIndex((st) => st.dataset.num === "A")));
   busy(btn, false); btn.disabled = true;
 };
 

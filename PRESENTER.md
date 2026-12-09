@@ -16,7 +16,7 @@ In the UI:
 
 On screen the prompts are called **Original** (Langfuse version 1) and **Fixed** (Langfuse version 2). The exam runs show up in Langfuse as `original-prompt HH:MM` and `fixed-prompt HH:MM`.
 
-On stage (**Step C**): start at **0 (Why this matters)**, 13 context slides adapted from the GITEX talk, then Steps C1 to C6.
+Run order on the day: **C0** (13 slides adapted from the GITEX talk) → **C1** (meet the bot) → **A** (Prepare, live: explain what it sets up) → **B** (Setup check) → **C2 to C6** → **D** (optional clean up). Run Prepare once before the session too, so the live click only takes seconds. It never shows the "before" score; that stays hidden until C5.
 - Arrow keys or a presentation clicker (Page Up / Page Down) move through the slides, then roll straight into Step C1.
 - **F** puts the slides in full screen for the projector.
 - **N** shows or hides the speaker notes under the slides. They are hidden by default. The short "Note:" lines on Steps C1 to C5 are always visible and written for the audience.
