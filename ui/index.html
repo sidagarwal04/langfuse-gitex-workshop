@@ -1055,13 +1055,13 @@ alerts      none fired</pre>
         <div class="explain">
           <h3>What gets deleted</h3>
           <ul>
-            <li><b>Traces</b>: every demo question and every exam run. Other traces in the project are left alone.</li>
+            <li><b>Traces</b>: every demo question and every exam run, including the traces behind each experiment. Other traces in the project are left alone.</li>
             <li><b>Both prompts</b>: the original and the fixed one, every version.</li>
             <li><b>The exam questions</b>: all 8.</li>
             <li><b>This laptop</b>: the saved scores, and which step and slide the page was on.</li>
           </ul>
           <h3>What it can't delete</h3>
-          <p>The empty exam and its old run history stay in Langfuse. To remove those too: Langfuse, Datasets, help-desk-eval, Delete.</p>
+          <p>Langfuse has no API to delete an experiment or a dataset. Deleting an experiment's traces is Langfuse's own recommended route, and it removes the answers and scores behind it. An emptied experiment can take a few minutes to drop off the list. To remove the dataset too: Langfuse, Datasets, help-desk-eval, Delete.</p>
           <h3>To run the workshop again</h3>
           <p>Go to Step A and click "Prepare everything". It recreates the prompts and the exam, then records a new "before" score.</p>
           <h3>After the event</h3>
@@ -1514,7 +1514,7 @@ async function previewClean() {
     const p = await api("/api/cleanup/preview");
     const n = (x, one, many) => `${x} ${x === 1 ? one : many}`;
     renderClean({
-      traces: { s: "todo", d: `${n(p.traces, "trace", "traces")} found` },
+      traces: { s: "todo", d: `${n(p.traces, "trace", "traces")} found, including ${n(p.experiments, "experiment", "experiments")}` },
       prompts: { s: "todo", d: p.prompt_versions.length ? `${n(p.prompt_versions.length, "version", "versions")} found` : "None found" },
       dataset: { s: "todo", d: `${n(p.dataset_items, "question", "questions")} found` },
       local: { s: "todo", d: `${n(p.local_runs, "saved exam run", "saved exam runs")}` },

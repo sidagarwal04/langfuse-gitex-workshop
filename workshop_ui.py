@@ -379,8 +379,36 @@ def clear_runs():
 TRACE_ROOTS = ("help-desk", "experiment-item-run")  # live demo questions and exam runs
 
 
+RUN_NAME_HINTS = ("help-desk", "original-prompt", "fixed-prompt", "version-", "v1-", "v2-")
+
+
+def _pages(fetch, **kwargs):
+    cursor = None
+    for _ in range(200):
+        page = fetch(limit=100, cursor=cursor, **kwargs)
+        yield from page.data
+        cursor = page.meta.cursor if page.meta else None
+        if not cursor or not page.data:
+            return
+
+
+def workshop_experiments():
+    """Experiments on the exam dataset, or named like the workshop's runs."""
+    try:
+        dataset_id = langfuse.get_dataset(DATASET_NAME).id
+    except Exception:
+        dataset_id = None
+    return [
+        e for e in _pages(langfuse.api.experiments.list)
+        if (dataset_id and e.dataset_id == dataset_id) or (e.name or "").startswith(RUN_NAME_HINTS)
+    ]
+
+
 def workshop_trace_ids():
     ids = set()
+    # Langfuse's recommended route: every experiment item points at the trace to delete
+    for exp in workshop_experiments():
+        ids.update(i.trace_id for i in _pages(langfuse.api.experiments.list_items, experiment_id=exp.id) if i.trace_id)
     for name in TRACE_ROOTS:
         cursor = None
         for _ in range(100):
@@ -406,7 +434,11 @@ def cleanup_preview():
         items = len(langfuse.get_dataset(DATASET_NAME).items)
     except Exception:
         items = 0
-    return ok(traces=traces, prompt_versions=versions, dataset_items=items, local_runs=len(load_runs()))
+    try:
+        experiments = len(workshop_experiments())
+    except Exception:
+        experiments = 0
+    return ok(traces=traces, experiments=experiments, prompt_versions=versions, dataset_items=items, local_runs=len(load_runs()))
 
 
 def _has_version(version):
