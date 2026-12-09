@@ -94,6 +94,11 @@
   .say { margin-top: 20px; border-left: 4px solid var(--lamp); background: var(--lamp-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 0.95rem; }
   .say b { margin-right: 6px; }
   .codenote { margin-top: 34px; font-size: 0.8rem; color: var(--muted); }
+  .takehome { margin-top: 30px; display: flex; gap: 26px; align-items: center; padding: 20px 24px; border: 1px solid #DDE3EA; border-radius: 12px; background: #fff; }
+  .takehome img { flex: none; image-rendering: pixelated; }
+  .takehome h3 { margin: 0 0 6px; }
+  .takehome p { margin: 0 0 8px; max-width: 60ch; }
+  .takehome-url { font-family: var(--mono); font-size: 0.85rem; }
   .codenote a { font-family: var(--mono); font-size: 0.78rem; }
 
   .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 18px; }
@@ -1147,7 +1152,14 @@ alerts      none fired</pre>
           <p class="hint">Full self-paced course: <a href="https://langfuse.com/workshop" target="_blank" rel="noopener">langfuse.com/workshop</a></p>
         </div>
       </div>
-      <p class="codenote">All the code: <a href="https://github.com/sidagarwal04/langfuse-gitex-workshop" target="_blank" rel="noopener">github.com/sidagarwal04/langfuse-gitex-workshop</a></p>
+      <div class="takehome">
+        <img src="/ui/img/repo-qr.png" alt="QR code for the workshop repo on GitHub" width="168" height="168">
+        <div>
+          <h3>Take it home</h3>
+          <p>Scan for the full workshop: the bot, all the code, this browser app and the setup guide. Run it on your own Langfuse project, or reuse it for your team.</p>
+          <p class="takehome-url"><a href="https://github.com/sidagarwal04/langfuse-gitex-workshop" target="_blank" rel="noopener">github.com/sidagarwal04/langfuse-gitex-workshop</a></p>
+        </div>
+      </div>
     </section>
 
     <!-- C CLEAN UP -->
