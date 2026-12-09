@@ -58,6 +58,8 @@
   nav.rail ol { list-style: none; margin: 0; padding: 0; }
   nav.rail .group { font-size: 0.78rem; color: var(--muted); font-weight: 600; padding: 14px 10px 6px; }
   nav.rail .group:first-child { padding-top: 0; }
+  nav.rail .stage-group { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 0.85rem; padding-top: 18px; }
+  nav.rail .gnum { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem; border: 1.5px dashed currentColor; flex: none; margin-left: 0; }
   nav.rail li button { width: 100%; text-align: left; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start;
      background: none; border: 0; padding: 9px 10px; border-radius: 10px; cursor: pointer; color: var(--muted); }
   nav.rail li button:hover { background: #E9EDF2; }
@@ -65,6 +67,7 @@
   nav.rail .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 0.85rem;
      border: 1.5px solid currentColor; }
   nav.rail li.prep .num { border-style: dashed; }
+  nav.rail li.in-c button { padding-left: 22px; }
   nav.rail li button[aria-current="step"] .num { background: var(--ink); color: var(--paper); border-color: var(--ink); border-style: solid; }
   nav.rail .t { font-weight: 600; font-size: 0.92rem; line-height: 1.25; }
   nav.rail .s { display: block; font-size: 0.78rem; font-weight: 400; margin-top: 2px; }
@@ -545,7 +548,7 @@
     </section>
 
     <!-- 0 CONTEXT DECK -->
-    <section class="step deck-step" data-num="0" data-group="On stage" data-title="Why this matters" data-sub="13 context slides">
+    <section class="step deck-step" data-num="0" data-group="C" data-group-title="On stage" data-title="Why this matters" data-sub="13 context slides">
       <div class="stage" id="stage">
         <div class="canvas" id="canvas">
 
@@ -1144,7 +1147,7 @@ alerts      none fired</pre>
     </section>
 
     <!-- C CLEAN UP -->
-    <section class="step" data-num="C" data-group="After the workshop" data-title="Clean up" data-sub="Optional, presenter only">
+    <section class="step" data-num="D" data-group="After the workshop" data-title="Clean up" data-sub="Optional, presenter only">
       <div class="step-head">
         <h2>Clean up</h2>
         <p>Deletes what the workshop put into Langfuse and resets this laptop, so the next run starts from scratch.</p>
@@ -1222,8 +1225,10 @@ const steps = [...document.querySelectorAll("section.step")];
 let current = 0;
 function buildRail() {
   $("#rail").innerHTML = steps.map((s, i) => `
-    ${s.dataset.group ? `<li class="group">${esc(s.dataset.group)}</li>` : ""}
-    <li class="${/[A-Z]/.test(s.dataset.num) ? "prep" : ""}"><button data-go="${i}"><span class="num">${esc(s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
+    ${s.dataset.group ? (s.dataset.groupTitle
+        ? `<li class="group stage-group"><span class="gnum">${esc(s.dataset.group)}</span>${esc(s.dataset.groupTitle)}</li>`
+        : `<li class="group">${esc(s.dataset.group)}</li>`) : ""}
+    <li class="${/[A-Z]/.test(s.dataset.num) ? "prep" : "in-c"}"><button data-go="${i}"><span class="num">${esc(s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
   $("#rail").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
 }
 function go(i) {
@@ -1238,7 +1243,7 @@ function go(i) {
   window.scrollTo({ top: 0 });
   const id = steps[current].dataset.num;
   if (id === "0") requestAnimationFrame(fitDeck);
-  if (id === "C") previewClean();
+  if (id === "D") previewClean();
   if (id !== "0") document.body.classList.remove("no-cursor");
   if (id === "B") loadStatus();
   if (id === "4") loadPrompts();
@@ -1650,7 +1655,8 @@ $("#btn-clean").onclick = async (e) => {
   $("#clean-confirm").checked = false;
   $("#clean-done").innerHTML = failed
     ? `<div class="err">Some parts failed. Read the red rows, then click "Delete everything" again.</div>`
-    : `<div class="ready">All clean. To run it again, go to Step A and click "Prepare everything".</div>`;
+    : `<div class="ready">All clean. To run the workshop again, start with Step A.</div><button class="btn" id="btn-to-a">Take me to Step A</button>`;
+  $("#btn-to-a")?.addEventListener("click", () => go(0));
   busy(btn, false); btn.disabled = true;
 };
 

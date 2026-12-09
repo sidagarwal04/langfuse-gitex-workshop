@@ -16,7 +16,7 @@ In the UI:
 
 On screen the prompts are called **Original** (Langfuse version 1) and **Fixed** (Langfuse version 2). The exam runs show up in Langfuse as `original-prompt HH:MM` and `fixed-prompt HH:MM`.
 
-On stage: start at **Step 0 (Why this matters)**, 13 context slides adapted from the GITEX talk, then Steps 1 to 6.
+On stage (**Step C**): start at **0 (Why this matters)**, 13 context slides adapted from the GITEX talk, then Steps 1 to 6.
 - Arrow keys or a presentation clicker (Page Up / Page Down) move through the slides, then roll straight into Step 1.
 - **F** puts the slides in full screen for the projector.
 - **N** shows or hides the speaker notes under the slides. They are hidden by default. The short "Note:" lines on Steps 1 to 5 are always visible and written for the audience.
@@ -87,9 +87,9 @@ The terminal flow below still works if the UI misbehaves.
 - **Does it slow my app down?** Traces are sent in the background in batches. Your request doesn't wait on Langfuse.
 - **Self-hosting?** Langfuse is open source and can be self-hosted. The same code works, only the keys and base URL change.
 
-## Clean up (optional, Step C)
+## Clean up (optional, Step D)
 
-Step C in the UI deletes the workshop's traces, both prompts and the 8 exam questions, clears the scores saved on this laptop and resets the browser. Tick the confirm box, then "Delete everything". To run the workshop again, go to Step A and click "Prepare everything".
+Step D in the UI deletes the workshop's traces, both prompts and the 8 exam questions, clears the scores saved on this laptop and resets the browser. Tick the confirm box, then "Delete everything". When it finishes, "Take me to Step A" jumps back to the start.
 
 It can't delete the dataset itself or its old experiment runs (the Langfuse API doesn't allow it). For a fully empty project: Langfuse, Datasets, help-desk-eval, Delete.
 
