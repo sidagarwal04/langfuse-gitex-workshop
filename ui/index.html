@@ -60,11 +60,11 @@
   nav.rail .group:first-child { padding-top: 0; }
   nav.rail .stage-group { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 0.85rem; padding-top: 18px; }
   nav.rail .gnum { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 0.85rem; border: 1.5px dashed currentColor; flex: none; margin-left: 0; }
-  nav.rail li button { width: 100%; text-align: left; display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start;
+  nav.rail li button { width: 100%; text-align: left; display: grid; grid-template-columns: 36px 1fr; gap: 10px; align-items: start;
      background: none; border: 0; padding: 9px 10px; border-radius: 10px; cursor: pointer; color: var(--muted); }
   nav.rail li button:hover { background: #E9EDF2; }
   nav.rail li button[aria-current="step"] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
-  nav.rail .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 0.85rem;
+  nav.rail .num { width: 34px; height: 30px; border-radius: 15px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 0.85rem;
      border: 1.5px solid currentColor; }
   nav.rail li.prep .num { border-style: dashed; }
   nav.rail li.in-c button { padding-left: 22px; }
@@ -503,7 +503,7 @@
           <ul>
             <li>Checks that the OpenAI and Langfuse keys work.</li>
             <li>Puts both prompts into Langfuse: the <b>original</b> ("sound helpful", buggy) and the <b>fixed</b> one.</li>
-            <li>Writes the 8-question exam for Step 5.</li>
+            <li>Writes the 8-question exam for Step C5.</li>
             <li>Makes the original prompt live, so the bugs show up on stage.</li>
             <li>Runs the exam once with the original prompt. That's the "before" score you compare against at the end.</li>
             <li>Clears rehearsal results from the screen, so the show starts fresh.</li>
@@ -535,9 +535,9 @@
           <ul>
             <li><b>Keys</b>: the bot needs OpenAI to think and Langfuse to record.</li>
             <li><b>Both prompts</b>: original and fixed, stored in Langfuse.</li>
-            <li><b>Original is live</b>: otherwise Step 2 has no bug to show.</li>
+            <li><b>Original is live</b>: otherwise Step C2 has no bug to show.</li>
             <li><b>The exam</b>: 8 questions.</li>
-            <li><b>"Before" score</b>: recorded, so Step 5 has something to compare against.</li>
+            <li><b>"Before" score</b>: recorded, so Step C5 has something to compare against.</li>
           </ul>
         </div>
         <div>
@@ -797,7 +797,7 @@ alerts      none fired</pre>
               <li><i>5</i><div><b>Prove it</b><span>An 8-question exam, before and after</span></div><em>Score, dataset, experiment</em></li>
               <li><i>6</i><div><b>Scorecard</b><span>What changed, and what to do on Monday</span></div></li>
             </ol>
-            <button class="go-demo" id="go-demo">Start with Step 1</button>
+            <button class="go-demo" id="go-demo">Start the demo</button>
           </div>
 
         </div>
@@ -1228,7 +1228,7 @@ function buildRail() {
     ${s.dataset.group ? (s.dataset.groupTitle
         ? `<li class="group stage-group"><span class="gnum">${esc(s.dataset.group)}</span>${esc(s.dataset.groupTitle)}</li>`
         : `<li class="group">${esc(s.dataset.group)}</li>`) : ""}
-    <li class="${/[A-Z]/.test(s.dataset.num) ? "prep" : "in-c"}"><button data-go="${i}"><span class="num">${esc(s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
+    <li class="${/[A-Z]/.test(s.dataset.num) ? "prep" : "in-c"}"><button data-go="${i}"><span class="num">${/[A-Z]/.test(s.dataset.num) ? "" : "C"}${esc(s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
   $("#rail").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
 }
 function go(i) {
@@ -1335,7 +1335,8 @@ $("#btn-prepare").onclick = async (e) => {
     await api("/api/runs/reset", {});
     resetStage(); runs = []; examLoaded = false;
     set("reset", "done", "Every step starts empty");
-    $("#prep-ready").innerHTML = `<div class="ready">Ready for the show. Start at Step 1.</div>`;
+    $("#prep-ready").innerHTML = `<div class="ready">Ready for the show. Start at Step C with the slides.</div><button class="btn" id="btn-to-c">Take me to Step C</button>`;
+    $("#btn-to-c").onclick = () => go(steps.findIndex((st) => st.dataset.num === "0"));
   } catch (err) {
     const running = Object.entries(state).find(([, v]) => v.s === "running");
     if (running) set(running[0], "fail", err.message);
@@ -1573,7 +1574,7 @@ function showSlide(i) {
   slides.forEach((s, j) => s.classList.toggle("on", j === slide));
   $("#sl-count").textContent = `${slide + 1} / ${slides.length}`;
   $("#sl-prev").disabled = slide === 0;
-  $("#sl-next").textContent = slide === slides.length - 1 ? "Start Step 1 ›" : "Next ›";
+  $("#sl-next").textContent = slide === slides.length - 1 ? "Start the demo ›" : "Next ›";
   $("#sl-notes-box").innerHTML = `<b>Speaker notes</b>${esc(slides[slide].dataset.notes || "")}`;
   try { localStorage.setItem("workshop-slide", slide); } catch {}
 }
