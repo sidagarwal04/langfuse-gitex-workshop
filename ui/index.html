@@ -492,10 +492,10 @@
   <main id="main">
 
     <!-- A PREPARE -->
-    <section class="step" data-num="A" data-group="Before the audience arrives" data-title="Prepare" data-sub="One click, presenter only">
+    <section class="step" data-num="A" data-group="Setup" data-title="Prepare" data-sub="Everything in one click">
       <div class="step-head">
         <h2>Prepare everything</h2>
-        <p>One click does all the prep. Safe to click again after your rehearsal: it skips what already exists and resets the stage.</p>
+        <p>One click sets up the whole demo. Safe to click again: it skips what already exists and starts the demo fresh.</p>
       </div>
       <div class="cols">
         <div class="explain">
@@ -504,12 +504,12 @@
             <li>Checks that the OpenAI and Langfuse keys work.</li>
             <li>Puts both prompts into Langfuse: the <b>original</b> ("sound helpful", buggy) and the <b>fixed</b> one.</li>
             <li>Writes the 8-question exam for Step C5.</li>
-            <li>Makes the original prompt live, so the bugs show up on stage.</li>
+            <li>Makes the original prompt live, so the bugs show up in the demo.</li>
             <li>Runs the exam once with the original prompt. That's the "before" score you compare against at the end.</li>
-            <li>Clears rehearsal results from the screen, so the show starts fresh.</li>
+            <li>Clears earlier results from the screen, so the demo starts fresh.</li>
           </ul>
           <h3>When to click it</h3>
-          <p>Once the night before, and once more right before you go on stage.</p>
+          <p>Before the demo, and again any time you want a fresh start.</p>
         </div>
         <div>
           <div class="actions">
@@ -548,7 +548,7 @@
     </section>
 
     <!-- 0 CONTEXT DECK -->
-    <section class="step deck-step" data-num="0" data-group="C" data-group-title="On stage" data-title="Why this matters" data-sub="13 context slides">
+    <section class="step deck-step" data-num="0" data-group="C" data-group-title="Let's get started" data-title="Why this matters" data-sub="Setting the scene">
       <div class="stage" id="stage">
         <div class="canvas" id="canvas">
 
@@ -807,7 +807,7 @@ alerts      none fired</pre>
         <span class="sl-count" id="sl-count">1 / 13</span>
         <button class="btn small" id="sl-next" aria-label="Next slide">Next ›</button>
         <span class="deck-keys"><button class="btn ghost small" id="sl-full">Full screen <kbd>F</kbd></button>
-          <button class="btn ghost small" id="sl-notes" aria-pressed="false">Speaker notes <kbd>N</kbd></button></span>
+          <button class="btn ghost small" id="sl-notes" aria-pressed="false">Notes <kbd>N</kbd></button></span>
       </div>
       <div class="sl-notes" id="sl-notes-box" hidden></div>
     </section>
@@ -1094,7 +1094,7 @@ alerts      none fired</pre>
     </section>
 
     <!-- 6 SCORECARD -->
-    <section class="step" data-num="6" data-title="Scorecard" data-sub="What changed, and Monday">
+    <section class="step" data-num="6" data-title="Scorecard" data-sub="What changed, what's next">
       <div class="step-head">
         <h2>Flying blind vs seeing everything</h2>
         <p>Same bot, same model. The only thing that changed is what you can see and what you can do about it.</p>
@@ -1147,7 +1147,7 @@ alerts      none fired</pre>
     </section>
 
     <!-- C CLEAN UP -->
-    <section class="step" data-num="D" data-group="After the workshop" data-title="Clean up" data-sub="Optional, presenter only">
+    <section class="step" data-num="D" data-group="Wrap up" data-title="Clean up" data-sub="Optional">
       <div class="step-head">
         <h2>Clean up</h2>
         <p>Deletes what the workshop put into Langfuse and resets this laptop, so the next run starts from scratch.</p>
@@ -1281,9 +1281,9 @@ const TASKS = [
   ["keys", "Check the OpenAI and Langfuse keys"],
   ["prompts", "Store both prompts in Langfuse", "The original and the fixed one"],
   ["dataset", "Write the 8-question exam"],
-  ["live", "Make the original prompt live", "So the bugs show up on stage"],
+  ["live", "Make the original prompt live", "So the bugs show up in the demo"],
   ["baseline", "Record the \"before\" score", "Runs the exam with the original prompt. About 30 to 60 seconds."],
-  ["reset", "Reset the stage", "Clears rehearsal results from every step"],
+  ["reset", "Start fresh", "Clears earlier results from every step"],
 ];
 function renderTasks(state = {}) {
   $("#prep-tasks").innerHTML = TASKS.map(([id, title, sub]) => {
@@ -1335,7 +1335,7 @@ $("#btn-prepare").onclick = async (e) => {
     await api("/api/runs/reset", {});
     resetStage(); runs = []; examLoaded = false;
     set("reset", "done", "Every step starts empty");
-    $("#prep-ready").innerHTML = `<div class="ready">Ready for the show. Start at Step C with the slides.</div><button class="btn" id="btn-to-c">Take me to Step C</button>`;
+    $("#prep-ready").innerHTML = `<div class="ready">All set. Start with Step C.</div><button class="btn" id="btn-to-c">Take me to Step C</button>`;
     $("#btn-to-c").onclick = () => go(steps.findIndex((st) => st.dataset.num === "0"));
   } catch (err) {
     const running = Object.entries(state).find(([, v]) => v.s === "running");
@@ -1575,7 +1575,7 @@ function showSlide(i) {
   $("#sl-count").textContent = `${slide + 1} / ${slides.length}`;
   $("#sl-prev").disabled = slide === 0;
   $("#sl-next").textContent = slide === slides.length - 1 ? "Start the demo ›" : "Next ›";
-  $("#sl-notes-box").innerHTML = `<b>Speaker notes</b>${esc(slides[slide].dataset.notes || "")}`;
+  $("#sl-notes-box").innerHTML = `<b>Notes</b>${esc(slides[slide].dataset.notes || "")}`;
   try { localStorage.setItem("workshop-slide", slide); } catch {}
 }
 function deckStep(dir) {
