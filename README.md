@@ -2,13 +2,13 @@
 
 One small AI bot. Four Python files. First you run it blind, then you turn on Langfuse and fix it step by step.
 
-**Level:** Beginner to intermediate · **Duration:** 60 minutes · **Format:** Presenter-led demo, follow along on screen
+**Level:** Beginner to intermediate · **Duration:** 60 minutes · **Format:** Live demo, run from one browser page
 
 **Stack:** Python 3.10+, OpenAI, Langfuse Cloud (Python SDK v5)
 
 ---
 
-## Run it in the browser (recommended for presenting)
+## Run it in the browser
 
 Every step has a button, the explanation sits next to it, and traces render inline. It runs the same code as the step files.
 
@@ -17,21 +17,26 @@ pip install -r requirements.txt
 python workshop_ui.py      # opens http://127.0.0.1:5055
 ```
 
-Use the left rail or the arrow keys to move between steps. Step A ("Prepare everything") does all the setup in one click: it creates the prompts and the exam, makes the original prompt live and records the "before" score. The terminal scripts below still work if you prefer them.
+| Step | What happens |
+| --- | --- |
+| 1. Why this matters | 13 slides: why AI agents fail quietly in production and what fixes it |
+| 2. Meet the bot | A help desk bot with 1 tool |
+| 3. Prepare | One click: checks keys, stores the Original and Fixed prompts, writes the 8 exam questions, makes Original live. Safe to run again |
+| 4. Setup check | Everything green before the demo |
+| 5. Flying blind | It invents answers and you can't see why |
+| 6. Turn on the lights | 4 lines of code, every step traced |
+| 7. Fix it, no deploy | Move the `production` label to Fixed, the bot behaves |
+| 8. Prove it | Run the exam live on Original, switch to Fixed, run it again |
+| 9. Scorecard | Without vs with Langfuse, and what to add on Monday |
+| 10. Clean up (optional) | Deletes the workshop's traces, prompts and exam questions |
 
----
+**Keys:** arrows or a clicker (Page Up / Page Down) move between slides and steps. **F** is full screen. **N** shows or hides the slide notes.
 
-## What you will see
+**Names:** on screen the prompts are **Original** (Langfuse version 1) and **Fixed** (version 2). Exam runs appear in Langfuse as `original-prompt HH:MM` and `fixed-prompt HH:MM`.
 
-| Minute | Section | The point |
-| --- | --- | --- |
-| 0 to 5 | 1. Meet the bot | A help desk bot with 1 tool |
-| (pre-done) | 2. Setup | Presenter runs this the day before |
-| 5 to 15 | 3. Step 1: Flying blind | It invents answers and you can't see why |
-| 15 to 30 | 4. Step 2: Turn on tracing | 4 lines of code, every step visible |
-| 30 to 42 | 5. Step 3: Fix the prompt, no deploy | Move a label, the bot behaves |
-| 42 to 55 | 6. Step 4: Prove it with evals | 8 test questions, scored, v1 vs v2 |
-| 55 to 60 | 7. Scorecard and Q&A | What to add to your app on Monday |
+**Clean up limits:** deleting traces needs a **Full access** API key, and Langfuse can take up to 15 minutes to remove them. The API can't delete a dataset or its experiment runs, so for a fully empty project delete `help-desk-eval` in the Langfuse UI (Datasets).
+
+The sections below walk through the same story with the terminal scripts. Their numbers follow the script files (`step1` to `step4`), not the UI steps.
 
 ---
 
@@ -52,16 +57,17 @@ That is the whole app. Everything lives in `helpdesk.py`. The FAQ is sample data
 | `step2_with_tracing.py` | The same bot plus 4 Langfuse lines |
 | `step3_prompt_management.py` | The prompt comes from Langfuse, not the code |
 | `step4_evaluation.py` | Scores the bot on 8 test questions |
-| `setup_langfuse.py` | Presenter only: creates the prompts and the dataset |
+| `setup_langfuse.py` | Creates the prompts and the dataset (the UI's Prepare step does the same) |
 | `promote.py` | Moves the `production` label from the terminal |
+| `workshop_ui.py`, `ui/` | The browser version of the workshop |
 
 ---
 
 ## 2. Setup
 
-> **Presenter note:** done the day before. Attendees skip this section. It is here so anyone can rerun the workshop at home.
+In the browser, Step 3 (Prepare) does all of this. For the terminal:
 
-You need: Python 3.10+, an OpenAI API key, and a free [Langfuse Cloud](https://cloud.langfuse.com) project.
+You need: Python 3.10+, an OpenAI API key, and a free [Langfuse Cloud](https://cloud.langfuse.com) project with a Full access API key.
 
 ```bash
 git clone https://github.com/sidagarwal04/langfuse-gitex-workshop.git
@@ -81,11 +87,11 @@ LANGFUSE_SECRET_KEY=sk-lf-...
 LANGFUSE_BASE_URL=https://cloud.langfuse.com   # US region: https://us.cloud.langfuse.com
 ```
 
-Create the prompts and the dataset, then record a baseline:
+Create the prompts and the dataset, then score the Original prompt:
 
 ```bash
-python setup_langfuse.py               # prompt v1 = production, v2 = staging, 8-item dataset
-python step4_evaluation.py v1-baseline # baseline scores for v1
+python setup_langfuse.py                  # Original (v1) = production, Fixed (v2) = staging, 8-item dataset
+python step4_evaluation.py original-prompt # baseline scores for Original
 ```
 
 Run `setup_langfuse.py` once. A second run adds v3 and v4 prompt versions and duplicate dataset items. To recreate only the prompts (after deleting `help-desk` in the Langfuse UI), run `python setup_langfuse.py --prompts-only`.
@@ -241,12 +247,12 @@ def short_answer(*, output, **kwargs):
 **Run it on v2:**
 
 ```bash
-python step4_evaluation.py v2-with-rules
+python step4_evaluation.py fixed-prompt
 ```
 
 8 questions take well under a minute.
 
-**Compare:** go to **Datasets → help-desk-eval → Experiments**. Put `v1-baseline` next to `v2-with-rules`. v1 gets the `dont_know` and `decline` questions wrong. v2 should get them right without breaking the 4 `answer` questions. Click any row to open its trace.
+**Compare:** go to **Datasets → help-desk-eval → Experiments**. Put `original-prompt` next to `fixed-prompt`. v1 gets the `dont_know` and `decline` questions wrong. v2 should get them right without breaking the 4 `answer` questions. Click any row to open its trace.
 
 Now the decision to ship v2 rests on 8 scored test cases, not on 3 questions you tried by hand.
 
@@ -269,6 +275,23 @@ Now the decision to ship v2 rests on 8 scored test cases, not on 3 questions you
 3. Move your system prompt into Langfuse and fetch it with `get_prompt(..., label="production")`.
 4. Turn 10 real bad answers from your traces into a dataset.
 5. Run an experiment before every prompt or model change.
+
+### If something breaks
+
+| Problem | Fix |
+| --- | --- |
+| No trace shows up | Check `LANGFUSE_BASE_URL` matches your region (EU vs US). Wait 10 seconds and refresh. |
+| Setup fails the key check | Wrong keys or wrong region in `.env`. |
+| Clean up returns 403 on traces | The key isn't Full access. Create a Full access key, or use a fresh project. |
+| The bot still uses Original after the label move | Check the label really moved. `cache_ttl_seconds=0` means no caching, so just rerun. |
+| The model behaves on the Original prompt | LLMs vary. Run it once more, or open an earlier trace. |
+| Venue Wi-Fi | Phone hotspot. OpenAI and Langfuse both need internet. |
+
+### Likely questions
+
+- **Other frameworks?** Langfuse integrates with LangChain, LlamaIndex, OpenAI Agents and more, and any OpenTelemetry instrumentation works.
+- **Does it slow my app down?** Traces are sent in the background in batches. Your request doesn't wait on Langfuse.
+- **Self-hosting?** Langfuse is open source. The same code works, only the keys and base URL change.
 
 ### Go deeper
 
