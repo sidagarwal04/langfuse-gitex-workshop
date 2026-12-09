@@ -16,7 +16,7 @@ In the UI:
 
 On screen the prompts are called **Original** (Langfuse version 1) and **Fixed** (Langfuse version 2). The exam runs show up in Langfuse as `original-prompt HH:MM` and `fixed-prompt HH:MM`.
 
-On stage: start at **Step 0 (Why this matters)**, 10 context slides adapted from the GITEX talk, then Steps 1 to 6.
+On stage: start at **Step 0 (Why this matters)**, 13 context slides adapted from the GITEX talk, then Steps 1 to 6.
 - Arrow keys or a presentation clicker (Page Up / Page Down) move through the slides, then roll straight into Step 1.
 - **F** puts the slides in full screen for the projector. **N** shows speaker notes under the slides, so press it only on your own screen, not when mirroring.
 - The last slide has a "Start with Step 1" button.
