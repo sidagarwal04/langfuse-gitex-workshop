@@ -10,19 +10,19 @@ python workshop_ui.py             # opens http://127.0.0.1:5055
 
 In the UI:
 1. **Step A (Prepare):** click "Prepare everything". It checks the keys, stores both prompts, writes the exam, makes the original prompt live, records the "before" score and clears the screen. Do this the night before.
-2. Rehearse Steps C0 to C6.
+2. Rehearse steps 1 to 9.
 3. Right before you go on stage, click "Prepare everything" again. It skips what already exists, puts the original prompt back live and clears your rehearsal results.
 4. **Step B (Setup check):** everything green.
 
 On screen the prompts are called **Original** (Langfuse version 1) and **Fixed** (Langfuse version 2). The exam runs show up in Langfuse as `original-prompt HH:MM` and `fixed-prompt HH:MM`.
 
-Run order on the day: **C0** (13 slides adapted from the GITEX talk) → **C1** (meet the bot) → **C2** (Prepare, live: explain what it sets up) → **C3** (Setup check) → **C4 to C8** → **D** (optional clean up). Run Prepare once before the session too, so the live click only takes seconds. In C7, the exam runs live: Original first, then switch to Fixed and run it again. About 30 to 60 seconds per run.
-- Arrow keys or a presentation clicker (Page Up / Page Down) move through the slides, then roll straight into Step C1.
+Run order on the day: **1** (13 slides adapted from the GITEX talk) → **2** (meet the bot) → **3** (Prepare, live: explain what it sets up) → **4** (Setup check) → **5 to 9** → **10** (optional clean up). Run Prepare once before the session too, so the live click only takes seconds. In step 8 the exam runs live: Original first, then switch to Fixed and run it again. About 30 to 60 seconds per run.
+- Arrow keys or a presentation clicker (Page Up / Page Down) move through the slides, then roll straight into step 2.
 - **F** puts the slides in full screen for the projector.
-- **N** shows or hides the speaker notes under the slides. They are hidden by default. The short "Note:" lines on Steps C1 to C5 are always visible and written for the audience.
+- **N** shows or hides the speaker notes under the slides. They are hidden by default. The short "Note:" lines on the demo steps are always visible and written for the audience.
 - The last slide has a "Start the demo" button.
 
-Browser zoom 125% for Steps C1 to C6.
+Browser zoom 125% for steps 2 to 10.
 
 The terminal flow below still works if the UI misbehaves.
 
@@ -87,9 +87,9 @@ The terminal flow below still works if the UI misbehaves.
 - **Does it slow my app down?** Traces are sent in the background in batches. Your request doesn't wait on Langfuse.
 - **Self-hosting?** Langfuse is open source and can be self-hosted. The same code works, only the keys and base URL change.
 
-## Clean up (optional, Step D)
+## Clean up (optional, step 10)
 
-Step D deletes the workshop's traces, both prompts and the 8 exam questions, clears the scores saved on this laptop and resets the browser. Tick the confirm box, then "Delete everything". When it finishes, "Take me to Step C2" jumps back to Prepare.
+Step 10 deletes the workshop's traces, both prompts and the 8 exam questions, clears the scores saved on this laptop and resets the browser. Tick the confirm box, then "Delete everything". When it finishes, "Take me to Step 3" jumps back to Prepare.
 
 It can't delete the dataset itself or its old experiment runs (the Langfuse API doesn't allow it). For a fully empty project: Langfuse, Datasets, help-desk-eval, Delete.
 

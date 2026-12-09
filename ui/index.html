@@ -425,8 +425,8 @@
   .loopback { margin: 22px 3% 0; height: 46px; border: 2.5px dashed #A7AFBB; border-top: 0; border-radius: 0 0 22px 22px; position: relative; }
   .loopback span { position: absolute; left: 50%; bottom: -16px; transform: translateX(-50%); background: var(--paper); padding: 0 16px; font-size: 21px; color: var(--muted); white-space: nowrap; }
 
-  .plan { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); grid-auto-flow: column; gap: 16px 40px; }
-  .plan li { display: grid; grid-template-columns: 50px 1fr auto; gap: 18px; align-items: center; background: #fff; border-radius: 14px; padding: 16px 22px; box-shadow: 0 0 0 1.5px var(--line); }
+  .plan { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, auto); grid-auto-flow: column; gap: 12px 40px; }
+  .plan li { display: grid; grid-template-columns: 50px 1fr auto; gap: 18px; align-items: center; background: #fff; border-radius: 14px; padding: 12px 22px; box-shadow: 0 0 0 1.5px var(--line); }
   .plan i { font-style: normal; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 700; font-size: 21px; }
   .plan b { display: block; font-size: 27px; }
   .plan span { font-size: 20px; color: var(--muted); }
@@ -492,7 +492,7 @@
   <main id="main">
 
     <!-- 0 CONTEXT DECK -->
-    <section class="step deck-step" data-num="0" data-group="C" data-group-title="Let's get started" data-title="Why this matters" data-sub="Setting the scene">
+    <section class="step deck-step" data-num="0" data-group="Let's get started" data-title="Why this matters" data-sub="Setting the scene">
       <div class="stage" id="stage">
         <div class="canvas" id="canvas">
 
@@ -734,12 +734,14 @@ alerts      none fired</pre>
           <div class="sl" data-notes="Here's the plan for the next hour. One small bot, one real bug, and we go round that loop once, live. First we watch it fail with no visibility. Then we turn on tracing and find the bug. Then we fix it without a deploy. Then we prove the fix with an exam. Let's go.">
             <h1>Next: one bot, one bug,<br>one trip round the loop.</h1>
             <ol class="plan">
-              <li><i>1</i><div><b>Meet the bot</b><span>A help desk bot with one tool</span></div></li>
-              <li><i>2</i><div><b>Flying blind</b><span>It gets it wrong, and we can't see why</span></div></li>
-              <li><i>3</i><div><b>Turn on the lights</b><span>Four lines of code. Every step traced.</span></div><em>Trace</em></li>
-              <li><i>4</i><div><b>Fix it, no deploy</b><span>Ship a better prompt by moving a label</span></div><em>Ship</em></li>
-              <li><i>5</i><div><b>Prove it</b><span>An 8-question exam, before and after</span></div><em>Score, dataset, experiment</em></li>
-              <li><i>6</i><div><b>Scorecard</b><span>What changed, and what to do on Monday</span></div></li>
+              <li><i>2</i><div><b>Meet the bot</b><span>A help desk bot with one tool</span></div></li>
+              <li><i>3</i><div><b>Prepare</b><span>Prompts and an exam, set up in Langfuse</span></div></li>
+              <li><i>4</i><div><b>Setup check</b><span>Everything ready to go</span></div></li>
+              <li><i>5</i><div><b>Flying blind</b><span>It gets it wrong, and we can't see why</span></div></li>
+              <li><i>6</i><div><b>Turn on the lights</b><span>Four lines of code. Every step traced.</span></div><em>Trace</em></li>
+              <li><i>7</i><div><b>Fix it, no deploy</b><span>Ship a better prompt by moving a label</span></div><em>Ship</em></li>
+              <li><i>8</i><div><b>Prove it</b><span>An 8-question exam, before and after</span></div><em>Evaluate</em></li>
+              <li><i>9</i><div><b>Scorecard</b><span>What changed, and what to do on Monday</span></div></li>
             </ol>
             <button class="go-demo" id="go-demo">Start the demo</button>
           </div>
@@ -819,7 +821,7 @@ alerts      none fired</pre>
           <ul>
             <li>Checks that the OpenAI and Langfuse keys work.</li>
             <li>Puts both prompts into Langfuse: the <b>original</b> ("sound helpful", buggy) and the <b>fixed</b> one.</li>
-            <li>Writes the 8-question exam for Step C7.</li>
+            <li>Writes the 8-question exam for Step 8.</li>
             <li>Makes the original prompt live, so the bugs show up in the demo.</li>
             <li>Optional: records a backup "before" score, in case the Wi-Fi is slow during the demo.</li>
             <li>Clears earlier results from the screen, so the demo starts fresh.</li>
@@ -851,7 +853,7 @@ alerts      none fired</pre>
           <ul>
             <li><b>Keys</b>: the bot needs OpenAI to think and Langfuse to record.</li>
             <li><b>Both prompts</b>: original and fixed, stored in Langfuse.</li>
-            <li><b>Original is live</b>: otherwise Step C4 has no bug to show.</li>
+            <li><b>Original is live</b>: otherwise Step 5 has no bug to show.</li>
             <li><b>The exam</b>: 8 questions.</li>
                       </ul>
         </div>
@@ -1166,7 +1168,7 @@ alerts      none fired</pre>
           <h3>What it can't delete</h3>
           <p>Langfuse has no API to delete an experiment or a dataset. Deleting an experiment's traces is Langfuse's own recommended route, and it removes the answers and scores behind it. An emptied experiment can take a few minutes to drop off the list. To remove the dataset too: Langfuse, Datasets, help-desk-eval, Delete.</p>
           <h3>To run the workshop again</h3>
-          <p>Go to Step C2 and click "Prepare everything". It recreates the prompts and the exam, then records a new "before" score.</p>
+          <p>Go to Step 3 and click "Prepare everything". It recreates the prompts and the exam, then records a new "before" score.</p>
           <h3>After the event</h3>
           <p>Delete the Langfuse API key and the OpenAI key you made for the demo.</p>
         </div>
@@ -1226,14 +1228,14 @@ document.querySelectorAll("a[data-file]").forEach((a) => { a.href = REPO + a.dat
 const steps = [...document.querySelectorAll("section.step")];
 let current = 0;
 // What the audience sees: one straight sequence. data-num stays the internal id.
-const LABEL = { "0": "C0", "1": "C1", A: "C2", B: "C3", "2": "C4", "3": "C5", "4": "C6", "5": "C7", "6": "C8", D: "D" };
+const LABEL = { "0": "1", "1": "2", A: "3", B: "4", "2": "5", "3": "6", "4": "7", "5": "8", "6": "9", D: "10" };
 function buildRail() {
   const cStart = steps.findIndex((st) => st.dataset.num === "0"), dIdx = steps.findIndex((st) => st.dataset.num === "D");
   $("#rail").innerHTML = steps.map((s, i) => `
     ${s.dataset.group ? (s.dataset.groupTitle
         ? `<li class="group stage-group"><span class="gnum">${esc(s.dataset.group)}</span>${esc(s.dataset.groupTitle)}</li>`
         : `<li class="group">${esc(s.dataset.group)}</li>`) : ""}
-    <li class="${s.dataset.num === "D" ? "prep" : ""} ${i >= cStart && i < dIdx ? "in-c" : ""}"><button data-go="${i}"><span class="num">${esc(LABEL[s.dataset.num] || s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
+    <li class="${s.dataset.num === "D" ? "prep" : ""}"><button data-go="${i}"><span class="num">${esc(LABEL[s.dataset.num] || s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
   $("#rail").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
 }
 function go(i) {
@@ -1329,13 +1331,13 @@ $("#btn-prepare").onclick = async (e) => {
     set("baseline", "running");
     const existing = (await api("/api/runs")).runs.filter((r) => r.prompt_version === 1);
     if (!$("#opt-rebaseline").checked) {
-      set("baseline", "skip", "Skipped. Both scores are recorded live in Step C7.");
+      set("baseline", "skip", "Skipped. Both scores are recorded live in Step 8.");
     } else if (false) {
       const last = existing[existing.length - 1];
-      set("baseline", "skip", "Already recorded. The score is revealed in Step C7.");
+      set("baseline", "skip", "Already recorded. The score is revealed in Step 8.");
     } else {
       const run = (await api("/api/step4", {})).run;
-      set("baseline", "done", "Recorded. The score is revealed in Step C7.");
+      set("baseline", "done", "Recorded. The score is revealed in Step 8.");
     }
 
     set("reset", "running");
@@ -1677,7 +1679,7 @@ $("#btn-clean").onclick = async (e) => {
   $("#clean-confirm").checked = false;
   $("#clean-done").innerHTML = failed
     ? `<div class="err">Some parts failed. Read the red rows, then click "Delete everything" again.</div>`
-    : `<div class="ready">All clean. To run the workshop again, start with Step C2.</div><button class="btn" id="btn-to-a">Take me to Step C2</button>`;
+    : `<div class="ready">All clean. To run the workshop again, start with Step 3.</div><button class="btn" id="btn-to-a">Take me to Step 3</button>`;
   $("#btn-to-a")?.addEventListener("click", () => go(steps.findIndex((st) => st.dataset.num === "A")));
   busy(btn, false); btn.disabled = true;
 };
