@@ -190,6 +190,7 @@
   .lit-qa:first-of-type { border-top: 0; padding-top: 0; }
   .lit-qa .q { font-weight: 600; }
   .lit-qa .a { margin: 6px 0 10px; white-space: pre-wrap; }
+  .qa .a code, .lit-qa .a code, .cmp-cell code, .ans-full code { font-family: var(--mono); font-size: 0.88em; background: rgba(127,127,127,.15); padding: 0 4px; border-radius: 4px; }
   .meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); align-items: center; }
   .tag { display: inline-block; font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
   .tag.p1 { background: var(--bug-soft); color: var(--bug-ink); }
@@ -1193,6 +1194,13 @@ const DID = { answer: "answered", dont_know: "said don't know", decline: "declin
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Model answers come back as Markdown: render bold, italics and code; escape everything else.
+const md = (s) => esc(s)
+  .replace(/\*\*([^*\n][^\n]*?)\*\*/g, "<b>$1</b>")
+  .replace(/__([^_\n]+)__/g, "<b>$1</b>")
+  .replace(/(^|[^*\w])\*([^*\s][^*\n]*?)\*(?!\*)/g, "$1<i>$2</i>")
+  .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+  .replace(/^#{1,6}\s+(.+)$/gm, "<b>$1</b>");
 
 async function api(path, body) {
   const res = await fetch(path, body === undefined ? {} : {
@@ -1382,7 +1390,7 @@ $("#btn-step1").onclick = async (e) => {
       slot.innerHTML = `<div class="q">${esc(q)}</div><div class="a" style="color:var(--dark-dim)"><span class="spinner"></span>thinking…</div>`;
       $("#step1-out").appendChild(slot);
       const r = await api("/api/step1", { question: q });
-      slot.innerHTML = `<div class="q">${esc(q)}</div><div class="a">${esc(r.answer)}</div><span class="log">[log] 200 OK in ${r.seconds}s</span>`;
+      slot.innerHTML = `<div class="q">${esc(q)}</div><div class="a">${md(r.answer)}</div><span class="log">[log] 200 OK in ${r.seconds}s</span>`;
     }
     $("#step1-unknowns").hidden = false;
   } catch (err) { showErr("#step1-err", err); }
@@ -1396,7 +1404,7 @@ function renderTree(nodes) {
     const kind = { GENERATION: "Model", TOOL: "Lookup", AGENT: "Question" }[n.type] || "Step";
     const nums = [n.seconds != null ? `${n.seconds}s` : "", n.tokens ? `${n.tokens} tok` : "", n.cost ? `$${n.cost.toFixed(5)}` : ""].filter(Boolean).join("  ");
     const title = n.type === "AGENT" ? `<b>The whole question</b>` :
-                  n.type === "GENERATION" ? `<b>${esc(n.summary || "")}</b>${n.prompt_version ? ` <span class="tag p${n.prompt_version}">${esc(pname(n.prompt_version))} prompt</span>` : ""}` :
+                  n.type === "GENERATION" ? `<b>${md(n.summary || "")}</b>${n.prompt_version ? ` <span class="tag p${n.prompt_version}">${esc(pname(n.prompt_version))} prompt</span>` : ""}` :
                   `<b>${esc(n.summary || n.name)}</b>`;
     return `<div class="node ${n.parent ? "child" : ""} ${n.no_match ? "nomatch" : ""}">
       <span class="chip ${esc(n.type)}">${esc(kind)}</span><div class="what">${title}</div><div class="nums">${esc(nums)}</div></div>`;
@@ -1424,7 +1432,7 @@ async function pollTrace(traceId, el) {
 }
 function litCard(r) {
   const el = document.createElement("div"); el.className = "lit-qa";
-  el.innerHTML = `<div class="q">${esc(r.question)}</div><div class="a">${esc(r.answer)}</div>
+  el.innerHTML = `<div class="q">${esc(r.question)}</div><div class="a">${md(r.answer)}</div>
     <div class="meta"><span>${r.seconds}s total</span>${r.trace_url ? `<a href="${esc(r.trace_url)}" target="_blank" rel="noopener">Open in Langfuse</a>` : ""}</div>
     <div class="tree"><div class="waiting"><span class="spinner"></span>Waiting for the trace…</div></div>
     <div class="verdict"></div><div class="totals"></div>`;
@@ -1477,7 +1485,7 @@ function renderCompare(live) {
     const results = byVersion[v] || {};
     const cells = bot.questions.map((q) => {
       const r = results[q];
-      return r ? `<div class="cmp-cell"><div class="q">${esc(q)}</div><div>${esc(r.answer)}</div>${r.trace_url ? `<a href="${esc(r.trace_url)}" target="_blank" rel="noopener">Open trace</a>` : ""}</div>`
+      return r ? `<div class="cmp-cell"><div class="q">${esc(q)}</div><div>${md(r.answer)}</div>${r.trace_url ? `<a href="${esc(r.trace_url)}" target="_blank" rel="noopener">Open trace</a>` : ""}</div>`
                : `<div class="cmp-cell empty"><div class="q">${esc(q)}</div>Not asked with this prompt yet.</div>`;
     }).join("");
     return `<div><div class="colh"><span class="tag p${v}">${esc(pname(v))}</span>Answers with the ${esc(pname(v).toLowerCase())} prompt${live === v ? " (live)" : ""}</div><div style="display:grid;gap:10px">${cells}</div></div>`;
@@ -1517,7 +1525,7 @@ function cell(run, q) {
   const did = ((rb.comment || "").match(/did '([^']+)'/) || [])[1] || "?";
   return `<span class="res ${rb.value === 1 ? "y" : "n"}">${rb.value === 1 ? "✓" : "✗"} ${esc(DID[did] || did)}</span>
     <span class="res-detail">${esc(sa.comment || "")}${sa.value === 1 ? "" : `, <span class="long">too long</span>`}</span>
-    <details><summary class="ans-toggle">Answer</summary><div class="ans-full">${esc(it.answer)}</div>${it.trace_url ? `<a class="ans-toggle" href="${esc(it.trace_url)}" target="_blank" rel="noopener">Open trace</a>` : ""}</details>`;
+    <details><summary class="ans-toggle">Answer</summary><div class="ans-full">${md(it.answer)}</div>${it.trace_url ? `<a class="ans-toggle" href="${esc(it.trace_url)}" target="_blank" rel="noopener">Open trace</a>` : ""}</details>`;
 }
 function renderExam() {
   const r1 = latestRun(1), r2 = latestRun(2), n = examItems.length || 8;
