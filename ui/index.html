@@ -314,12 +314,17 @@
   .env.good .dot { background: #3DD68C; box-shadow: 0 0 14px #3DD68C; }
   .env.bad .dot { background: #FF6B5E; box-shadow: 0 0 14px #FF6B5E; }
 
-  .about { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 70px; align-items: center; height: 100%; }
-  .about h1 { font-size: 104px; }
-  .about .handle { font-family: var(--mono); font-size: 24px; color: var(--blue); margin-top: 22px; }
-  .facts { margin: 0; display: grid; grid-template-columns: 230px 1fr; row-gap: 26px; column-gap: 28px; font-size: 27px; }
-  .facts dt { color: var(--muted); font-weight: 600; font-size: 22px; padding-top: 4px; }
+  .about { display: grid; grid-template-columns: 420px 1fr; gap: 72px; align-items: center; height: 100%; }
+  .about .photo { width: 420px; height: 520px; object-fit: cover; object-position: 50% 20%; border-radius: 24px; display: block; }
+  .about h1 { font-size: 96px; margin-bottom: 8px; }
+  .about .lede { font-size: 28px; }
+  .facts { margin: 26px 0 0; display: grid; grid-template-columns: 220px 1fr; row-gap: 14px; column-gap: 24px; font-size: 24px; }
+  .facts dt { color: var(--muted); font-weight: 600; font-size: 20px; padding-top: 3px; }
   .facts dd { margin: 0; }
+  .connect { display: flex; align-items: center; gap: 26px; margin-top: 26px; }
+  .connect img { width: 200px; height: 200px; border-radius: 12px; background: #fff; padding: 8px; box-shadow: 0 0 0 1.5px var(--line); }
+  .connect b { display: block; font-size: 26px; }
+  .connect span { font-family: var(--mono); font-size: 20px; color: var(--blue); }
 
   .split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 64px; }
   .term { background: var(--dark); border-radius: 18px; padding: 30px 36px; }
@@ -513,10 +518,10 @@
         <div class="canvas" id="canvas">
 
           <!-- 1 title -->
-          <div class="sl dark" data-notes="Welcome. Quick show of hands: who has shipped something with an LLM in it? Keep your hand up if it behaved differently in production than on your laptop. That gap is today's topic.">
+          <div class="sl dark" data-notes="Welcome. Quick show of hands: who has shipped something with an LLM in it? Keep your hand up if it ever gave a user a confident answer that turned out to be wrong. That's today's topic: how to catch an agent that's lying to you, and how to fix it.">
             <p class="kick">GITEX Global, Dubai</p>
-            <h1 class="hero">It worked on<br>my laptop.</h1>
-            <p class="lede">Debugging and evaluating AI agents in production</p>
+            <h1 class="hero">Your AI agent<br>is lying to you.</h1>
+            <p class="lede">Observability for LLM systems in production</p>
             <div class="envs">
               <div class="env good"><span class="dot"></span><b>On my laptop</b><span>Right answer. 200 OK.</span></div>
               <div class="env bad"><span class="dot"></span><b>In production</b><span>Wrong answer. 200 OK.</span></div>
@@ -525,20 +530,24 @@
           </div>
 
           <!-- 2 about -->
-          <div class="sl" data-notes="Quick intro. I'm Sid, Senior Developer Relations Advocate at ClickHouse for APJ. Ten-plus years in DevRel, previously IBM, Google, Neo4j and two startups. Google Developer Expert for Cloud, GDG Cloud Bengaluru organizer, co-founder of AgentsNexus.">
+          <div class="sl" data-notes="Quick intro. I'm Sid, Senior Developer Relations Advocate at ClickHouse for APJ. Scan the QR if you want to connect on LinkedIn. Ten-plus years in DevRel, previously IBM, Google, Neo4j and two startups. Google Developer Expert for Cloud, GDG Cloud Bengaluru organizer, co-founder of AgentsNexus.">
             <div class="about">
-              <div>
+              <img class="photo" src="/ui/img/sid.jpg" alt="Sid Agarwal speaking on stage">
+              <div class="who">
                 <p class="kick">Your host for the hour</p>
                 <h1>Sid Agarwal</h1>
                 <p class="lede">Senior Developer Relations Advocate, APJ, at ClickHouse</p>
-                <p class="handle">@sidagarwal04</p>
+                <dl class="facts">
+                  <dt>Experience</dt><dd>10+ years in DevRel and developer advocacy</dd>
+                  <dt>Before ClickHouse</dt><dd>IBM, Google, Neo4j and 2 startups</dd>
+                  <dt>Recognition</dt><dd>Google Developer Expert, Cloud</dd>
+                  <dt>Community</dt><dd>GDG Cloud Bengaluru organizer, co-founder of AgentsNexus</dd>
+                </dl>
+                <div class="connect">
+                  <img src="/ui/img/linkedin-qr.png" alt="QR code for Sid Agarwal's LinkedIn profile">
+                  <div><b>Connect on LinkedIn</b><span>linkedin.com/in/sidagarwal04</span></div>
+                </div>
               </div>
-              <dl class="facts">
-                <dt>Experience</dt><dd>10+ years in DevRel and developer advocacy</dd>
-                <dt>Before ClickHouse</dt><dd>IBM, Google, Neo4j and 2 startups</dd>
-                <dt>Recognition</dt><dd>Google Developer Expert, Cloud</dd>
-                <dt>Community</dt><dd>GDG Cloud Bengaluru organizer, co-founder of AgentsNexus</dd>
-              </dl>
             </div>
           </div>
 
