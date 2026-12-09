@@ -1250,7 +1250,7 @@ function go(i) {
   if (id !== "0") document.body.classList.remove("no-cursor");
   if (id === "B") loadStatus();
   if (id === "4") loadPrompts();
-  if (id === "5") { loadExam(); api("/api/prompts").then((p) => markC5(p.production)).catch(() => {}); }
+  if (id === "5") enterC5();
 }
 $("#prev").onclick = () => go(current - 1);
 $("#next").onclick = () => go(current === steps.length - 1 ? 0 : current + 1);
@@ -1549,6 +1549,15 @@ function renderExam() {
     <thead><tr><th>Question</th><th>Should have</th><th>Original did</th><th>Fixed did</th></tr></thead><tbody>
     ${examItems.map((i) => `<tr><td>${esc(i.input)}</td><td><span class="expected">${esc(DID[i.expected] || i.expected)}</span></td><td>${cell(r1, i.input)}</td><td>${cell(r2, i.input)}</td></tr>`).join("")}
   </tbody></table>`;
+}
+// C5 always opens on the original prompt until its exam has been run, then the presenter switches to Fixed.
+async function enterC5() {
+  await loadExam();
+  try {
+    let live = (await api("/api/prompts")).production;
+    if (!latestRun(1) && live !== 1) { await api("/api/promote", { version: 1 }); live = 1; }
+    setLive(live); markC5(live);
+  } catch (e) { showErr("#step4-err", e); }
 }
 function markC5(v) { document.querySelectorAll("[data-c5]").forEach((b) => b.classList.toggle("ghost", +b.dataset.c5 !== v)); }
 document.querySelectorAll("[data-c5]").forEach((b) => b.onclick = async () => {
