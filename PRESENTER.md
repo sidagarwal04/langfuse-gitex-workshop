@@ -16,7 +16,7 @@ In the UI:
 
 On screen the prompts are called **Original** (Langfuse version 1) and **Fixed** (Langfuse version 2). The exam runs show up in Langfuse as `original-prompt HH:MM` and `fixed-prompt HH:MM`.
 
-Run order on the day: **C0** (13 slides adapted from the GITEX talk) → **C1** (meet the bot) → **A** (Prepare, live: explain what it sets up) → **B** (Setup check) → **C2 to C6** → **D** (optional clean up). Run Prepare once before the session too, so the live click only takes seconds. In C5, switch the live prompt to Original, run the exam, switch to Fixed, run it again. About 30 to 60 seconds per run. Tick "Also record a backup before score" in Prepare only if you worry about the Wi-Fi.
+Run order on the day: **C0** (13 slides adapted from the GITEX talk) → **C1** (meet the bot) → **C2** (Prepare, live: explain what it sets up) → **C3** (Setup check) → **C4 to C8** → **D** (optional clean up). Run Prepare once before the session too, so the live click only takes seconds. In C7, the exam runs live: Original first, then switch to Fixed and run it again. About 30 to 60 seconds per run.
 - Arrow keys or a presentation clicker (Page Up / Page Down) move through the slides, then roll straight into Step C1.
 - **F** puts the slides in full screen for the projector.
 - **N** shows or hides the speaker notes under the slides. They are hidden by default. The short "Note:" lines on Steps C1 to C5 are always visible and written for the audience.
@@ -89,7 +89,7 @@ The terminal flow below still works if the UI misbehaves.
 
 ## Clean up (optional, Step D)
 
-Step D in the UI deletes the workshop's traces, both prompts and the 8 exam questions, clears the scores saved on this laptop and resets the browser. Tick the confirm box, then "Delete everything". When it finishes, "Take me to Step A" jumps back to the start.
+Step D deletes the workshop's traces, both prompts and the 8 exam questions, clears the scores saved on this laptop and resets the browser. Tick the confirm box, then "Delete everything". When it finishes, "Take me to Step C2" jumps back to Prepare.
 
 It can't delete the dataset itself or its old experiment runs (the Langfuse API doesn't allow it). For a fully empty project: Langfuse, Datasets, help-desk-eval, Delete.
 

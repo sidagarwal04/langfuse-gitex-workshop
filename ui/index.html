@@ -819,7 +819,7 @@ alerts      none fired</pre>
           <ul>
             <li>Checks that the OpenAI and Langfuse keys work.</li>
             <li>Puts both prompts into Langfuse: the <b>original</b> ("sound helpful", buggy) and the <b>fixed</b> one.</li>
-            <li>Writes the 8-question exam for Step C5.</li>
+            <li>Writes the 8-question exam for Step C7.</li>
             <li>Makes the original prompt live, so the bugs show up in the demo.</li>
             <li>Optional: records a backup "before" score, in case the Wi-Fi is slow during the demo.</li>
             <li>Clears earlier results from the screen, so the demo starts fresh.</li>
@@ -851,7 +851,7 @@ alerts      none fired</pre>
           <ul>
             <li><b>Keys</b>: the bot needs OpenAI to think and Langfuse to record.</li>
             <li><b>Both prompts</b>: original and fixed, stored in Langfuse.</li>
-            <li><b>Original is live</b>: otherwise Step C2 has no bug to show.</li>
+            <li><b>Original is live</b>: otherwise Step C4 has no bug to show.</li>
             <li><b>The exam</b>: 8 questions.</li>
                       </ul>
         </div>
@@ -1166,7 +1166,7 @@ alerts      none fired</pre>
           <h3>What it can't delete</h3>
           <p>Langfuse has no API to delete an experiment or a dataset. Deleting an experiment's traces is Langfuse's own recommended route, and it removes the answers and scores behind it. An emptied experiment can take a few minutes to drop off the list. To remove the dataset too: Langfuse, Datasets, help-desk-eval, Delete.</p>
           <h3>To run the workshop again</h3>
-          <p>Go to Step A and click "Prepare everything". It recreates the prompts and the exam, then records a new "before" score.</p>
+          <p>Go to Step C2 and click "Prepare everything". It recreates the prompts and the exam, then records a new "before" score.</p>
           <h3>After the event</h3>
           <p>Delete the Langfuse API key and the OpenAI key you made for the demo.</p>
         </div>
@@ -1225,13 +1225,15 @@ document.querySelectorAll("a[data-file]").forEach((a) => { a.href = REPO + a.dat
 /* ---------------- navigation ---------------- */
 const steps = [...document.querySelectorAll("section.step")];
 let current = 0;
+// What the audience sees: one straight sequence. data-num stays the internal id.
+const LABEL = { "0": "C0", "1": "C1", A: "C2", B: "C3", "2": "C4", "3": "C5", "4": "C6", "5": "C7", "6": "C8", D: "D" };
 function buildRail() {
   const cStart = steps.findIndex((st) => st.dataset.num === "0"), dIdx = steps.findIndex((st) => st.dataset.num === "D");
   $("#rail").innerHTML = steps.map((s, i) => `
     ${s.dataset.group ? (s.dataset.groupTitle
         ? `<li class="group stage-group"><span class="gnum">${esc(s.dataset.group)}</span>${esc(s.dataset.groupTitle)}</li>`
         : `<li class="group">${esc(s.dataset.group)}</li>`) : ""}
-    <li class="${/[A-Z]/.test(s.dataset.num) ? "prep" : ""} ${i >= cStart && i < dIdx ? "in-c" : ""}"><button data-go="${i}"><span class="num">${/[A-Z]/.test(s.dataset.num) ? "" : "C"}${esc(s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
+    <li class="${s.dataset.num === "D" ? "prep" : ""} ${i >= cStart && i < dIdx ? "in-c" : ""}"><button data-go="${i}"><span class="num">${esc(LABEL[s.dataset.num] || s.dataset.num)}</span><span><span class="t">${esc(s.dataset.title)}</span><span class="s">${esc(s.dataset.sub)}</span></span></button></li>`).join("");
   $("#rail").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
 }
 function go(i) {
@@ -1327,13 +1329,13 @@ $("#btn-prepare").onclick = async (e) => {
     set("baseline", "running");
     const existing = (await api("/api/runs")).runs.filter((r) => r.prompt_version === 1);
     if (!$("#opt-rebaseline").checked) {
-      set("baseline", "skip", "Skipped. Both scores are recorded live in Step C5.");
+      set("baseline", "skip", "Skipped. Both scores are recorded live in Step C7.");
     } else if (false) {
       const last = existing[existing.length - 1];
-      set("baseline", "skip", "Already recorded. The score is revealed in Step C5.");
+      set("baseline", "skip", "Already recorded. The score is revealed in Step C7.");
     } else {
       const run = (await api("/api/step4", {})).run;
-      set("baseline", "done", "Recorded. The score is revealed in Step C5.");
+      set("baseline", "done", "Recorded. The score is revealed in Step C7.");
     }
 
     set("reset", "running");
@@ -1675,7 +1677,7 @@ $("#btn-clean").onclick = async (e) => {
   $("#clean-confirm").checked = false;
   $("#clean-done").innerHTML = failed
     ? `<div class="err">Some parts failed. Read the red rows, then click "Delete everything" again.</div>`
-    : `<div class="ready">All clean. To run the workshop again, start with Step A.</div><button class="btn" id="btn-to-a">Take me to Step A</button>`;
+    : `<div class="ready">All clean. To run the workshop again, start with Step C2.</div><button class="btn" id="btn-to-a">Take me to Step C2</button>`;
   $("#btn-to-a")?.addEventListener("click", () => go(steps.findIndex((st) => st.dataset.num === "A")));
   busy(btn, false); btn.disabled = true;
 };
