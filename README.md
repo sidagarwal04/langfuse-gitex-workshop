@@ -21,12 +21,12 @@ python workshop_ui.py      # opens http://127.0.0.1:5055
 | --- | --- |
 | 1. Why this matters | 13 slides: why AI agents fail quietly in production and what fixes it |
 | 2. Meet the bot | A help desk bot with 1 tool |
-| 3. Prepare | One click: checks keys, stores the Original and Fixed prompts, writes the 8 exam questions, makes Original live. Safe to run again |
+| 3. Prepare | How to create the Langfuse project and keys, then one click: puts the bot's prompt into Langfuse and makes it live, clears old results. Safe to run again |
 | 4. Setup check | Everything green before the demo |
 | 5. Flying blind | It invents answers and you can't see why |
 | 6. Turn on the lights | 4 lines of code, every step traced |
 | 7. Fix it, no deploy | Move the `production` label to Fixed, the bot behaves |
-| 8. Prove it | Run the exam live on Original, switch to Fixed, run it again |
+| 8. Prove it | Writes the 8-question exam, runs it live on Original, then on Fixed |
 | 9. Scorecard | Without vs with Langfuse, and what to add on Monday |
 | 10. Clean up (optional) | Deletes the workshop's traces, prompts and exam questions |
 

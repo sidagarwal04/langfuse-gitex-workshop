@@ -167,17 +167,19 @@ def status():
 
 @app.post("/api/setup")
 def setup():
-    """Create whatever is missing: the 2 prompt versions and the 8-question dataset."""
+    """Create whatever is missing: the 2 prompt versions and/or the 8-question dataset.
+    Body {"only": "prompts"} or {"only": "dataset"} limits it to one part."""
     created = []
+    only = (request.get_json(silent=True) or {}).get("only")
     try:
-        if production_version() is None:
+        if only != "dataset" and production_version() is None:
             langfuse.create_prompt(name=PROMPT_NAME, prompt=SYSTEM_PROMPT_V1, labels=["production"],
                                    commit_message="v1: original prompt")
             langfuse.create_prompt(name=PROMPT_NAME, prompt=SYSTEM_PROMPT_V2, labels=["staging"],
                                    commit_message="v2: stick to the FAQ, stay on topic, keep it short")
             created.append("prompt help-desk v1 (production) and v2 (staging)")
         try:
-            existing = len(langfuse.get_dataset(DATASET_NAME).items)
+            existing = len(langfuse.get_dataset(DATASET_NAME).items) if only != "prompts" else -1
         except Exception:
             langfuse.create_dataset(name=DATASET_NAME, description="8 visitor questions with the expected behavior")
             existing = 0

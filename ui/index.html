@@ -94,6 +94,8 @@
   .say { margin-top: 20px; border-left: 4px solid var(--lamp); background: var(--lamp-soft); padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 0.95rem; }
   .say b { margin-right: 6px; }
   .codenote { margin-top: 34px; font-size: 0.8rem; color: var(--muted); }
+  .monday li > span { min-width: 0; }
+  .envsnip { box-sizing: border-box; max-width: 100%; margin: 8px 0 0; padding: 10px 12px; background: #E9EDF2; border-radius: 6px; font-family: var(--mono); font-size: 0.74rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .takehome { margin-top: 30px; display: flex; gap: 26px; align-items: center; padding: 20px 24px; border: 1px solid #DDE3EA; border-radius: 12px; background: #fff; }
   .takehome img { flex: none; image-rendering: pixelated; }
   .takehome h3 { margin: 0 0 6px; }
@@ -740,7 +742,7 @@ alerts      none fired</pre>
             <h1>Next: one bot, one bug,<br>one trip round the loop.</h1>
             <ol class="plan">
               <li><i>2</i><div><b>Meet the bot</b><span>A help desk bot with one tool</span></div></li>
-              <li><i>3</i><div><b>Prepare</b><span>Prompts and an exam, set up in Langfuse</span></div></li>
+              <li><i>3</i><div><b>Prepare</b><span>The bot's prompt, moved into Langfuse</span></div></li>
               <li><i>4</i><div><b>Setup check</b><span>Everything ready to go</span></div></li>
               <li><i>5</i><div><b>Flying blind</b><span>It gets it wrong, and we can't see why</span></div></li>
               <li><i>6</i><div><b>Turn on the lights</b><span>Four lines of code. Every step traced.</span></div><em>Trace</em></li>
@@ -815,29 +817,29 @@ alerts      none fired</pre>
     </section>
 
     <!-- A PREPARE -->
-    <section class="step" data-num="A" data-title="Prepare" data-sub="Everything in one click">
+    <section class="step" data-num="A" data-title="Prepare" data-sub="Keys and the bot's prompt">
       <div class="step-head">
         <h2>Prepare everything</h2>
-        <p>One click sets up the whole demo. Safe to click again: it skips what already exists and starts the demo fresh.</p>
+        <p>Get your keys once, then one click. Safe to click again: it skips what already exists and starts the demo fresh.</p>
       </div>
       <div class="cols">
         <div class="explain">
-          <h3>What this does</h3>
-          <ul>
-            <li>Checks that the OpenAI and Langfuse keys work.</li>
-            <li>Puts both prompts into Langfuse: the <b>original</b> ("sound helpful", buggy) and the <b>fixed</b> one.</li>
-            <li>Writes the 8-question exam for Step 8.</li>
-            <li>Makes the original prompt live, so the bugs show up in the demo.</li>
-            <li>Optional: records a backup "before" score, in case the Wi-Fi is slow during the demo.</li>
-            <li>Clears earlier results from the screen, so the demo starts fresh.</li>
-          </ul>
-          <h3>When to click it</h3>
-          <p>Before the demo, and again any time you want a fresh start.</p>
+          <h3>Set up once</h3>
+          <ol class="monday">
+            <li><span><b>Langfuse project.</b> Sign up free at <a href="https://cloud.langfuse.com" target="_blank" rel="noopener">cloud.langfuse.com</a> and create a project.</span></li>
+            <li><span><b>Langfuse keys.</b> In the project: Settings, API Keys, Create. Pick Full access so Clean up can delete traces later. You get a public key and a secret key.</span></li>
+            <li><span><b>OpenAI key.</b> Create one at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>.</span></li>
+            <li><span><b>Put them in <code>.env</code></b>, then restart this app:<pre class="envsnip">OPENAI_API_KEY=sk-...
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+LANGFUSE_BASE_URL=https://cloud.langfuse.com</pre></span></li>
+          </ol>
+          <h3>Then click Prepare</h3>
+          <p>It puts the bot's system prompt, the one you saw in Step 2, into Langfuse and clears earlier results from the screen.</p>
         </div>
         <div>
           <div class="actions">
             <button class="btn big" id="btn-prepare">Prepare everything</button>
-            <label class="opt"><input type="checkbox" id="opt-rebaseline"> Also record a backup "before" score</label>
           </div>
           <div id="prep-ready"></div>
           <ol class="tasks" id="prep-tasks"></ol>
@@ -857,10 +859,8 @@ alerts      none fired</pre>
           <h3>What should be green</h3>
           <ul>
             <li><b>Keys</b>: the bot needs OpenAI to think and Langfuse to record.</li>
-            <li><b>Both prompts</b>: original and fixed, stored in Langfuse.</li>
-            <li><b>Original is live</b>: otherwise Step 5 has no bug to show.</li>
-            <li><b>The exam</b>: 8 questions.</li>
-                      </ul>
+            <li><b>The bot's prompt</b>: stored in Langfuse and live, so Step 5 has a bug to show.</li>
+          </ul>
         </div>
         <div>
           <ol class="tasks" id="checks"><li class="hint"><span class="spinner"></span>Checking…</li></ol>
@@ -1180,7 +1180,7 @@ alerts      none fired</pre>
           <h3>What it can't delete</h3>
           <p>Langfuse has no API to delete an experiment or a dataset. Deleting an experiment's traces is Langfuse's own recommended route, and it removes the answers and scores behind it. An emptied experiment can take a few minutes to drop off the list. To remove the dataset too: Langfuse, Datasets, help-desk-eval, Delete.</p>
           <h3>To run the workshop again</h3>
-          <p>Go to Step 3 and click "Prepare everything". It recreates the prompts and the exam, then records a new "before" score.</p>
+          <p>Go to Step 3 and click "Prepare everything". It puts the prompt back. Step 8 recreates the exam when you get there.</p>
           <h3>After the event</h3>
           <p>Delete the Langfuse API key and the OpenAI key you made for the demo.</p>
         </div>
@@ -1297,11 +1297,7 @@ function setLive(v) {
 
 /* ---------------- A: prepare ---------------- */
 const TASKS = [
-  ["keys", "Check the OpenAI and Langfuse keys"],
-  ["prompts", "Store both prompts in Langfuse", "The original and the fixed one"],
-  ["dataset", "Write the 8-question exam"],
-  ["live", "Make the original prompt live", "So the bugs show up in the demo"],
-  ["baseline", "Backup \"before\" score", "Only if the box above is ticked"],
+  ["prompts", "Put the bot's prompt in Langfuse", "The prompt from Step 2"],
   ["reset", "Start fresh", "Clears earlier results from every step"],
 ];
 function renderTasks(state = {}) {
@@ -1324,36 +1320,16 @@ $("#btn-prepare").onclick = async (e) => {
   $("#prep-ready").innerHTML = "";
   const state = {}; const set = (id, s, d) => { state[id] = { s, d }; renderTasks(state); };
   try {
-    set("keys", "running");
+    set("prompts", "running");
     const st = await api("/api/status");
     pill("#pill-openai", st.openai_key); pill("#pill-lf", st.langfuse_auth);
-    if (!st.openai_key) throw Object.assign(new Error("OPENAI_API_KEY is missing from .env. Add it and restart."), { at: "keys" });
-    if (!st.langfuse_auth) throw Object.assign(new Error(st.langfuse_error || "Langfuse rejected the keys. Check both keys and LANGFUSE_BASE_URL (EU or US) in .env."), { at: "keys" });
-    set("keys", "done", `Model ${st.model}, Langfuse at ${st.langfuse_base_url}`);
-
-    set("prompts", "running"); set("dataset", "running");
-    const made = (await api("/api/setup", {})).created.join(" ");
-    set("prompts", made.includes("prompt") ? "done" : "skip", made.includes("prompt") ? "Created both" : "Already in Langfuse");
-    set("dataset", made.includes("dataset") ? "done" : "skip", made.includes("dataset") ? "Created 8 questions" : "Already in Langfuse");
-
-    set("live", "running");
+    if (!st.langfuse_auth) throw new Error((st.langfuse_error || "Langfuse rejected the keys.") + " Check the keys and LANGFUSE_BASE_URL in .env, then restart.");
+    const made = (await api("/api/setup", { only: "prompts" })).created.join(" ");
     await api("/api/promote", { version: 1 }); setLive(1);
-    set("live", "done", "The original prompt is live");
-
-    set("baseline", "running");
-    const existing = (await api("/api/runs")).runs.filter((r) => r.prompt_version === 1);
-    if (!$("#opt-rebaseline").checked) {
-      set("baseline", "skip", "Skipped. Both scores are recorded live in Step 8.");
-    } else if (false) {
-      const last = existing[existing.length - 1];
-      set("baseline", "skip", "Already recorded. The score is revealed in Step 8.");
-    } else {
-      const run = (await api("/api/step4", {})).run;
-      set("baseline", "done", "Recorded. The score is revealed in Step 8.");
-    }
+    set("prompts", "done", made.includes("prompt") ? "Stored in Langfuse and live" : "Already in Langfuse, and live");
 
     set("reset", "running");
-    await api($("#opt-rebaseline").checked ? "/api/runs/reset" : "/api/runs/clear", {});
+    await api("/api/runs/clear", {});
     resetStage(); runs = []; examLoaded = false;
     set("reset", "done", "Every step starts empty");
     $("#prep-ready").innerHTML = `<div class="ready">All set.</div><button class="btn" id="btn-to-c">Next: Setup check</button>`;
@@ -1374,13 +1350,10 @@ async function loadStatus() {
   try { rs = (await api("/api/runs")).runs; } catch {}
   pill("#pill-openai", st.openai_key); pill("#pill-lf", st.langfuse_auth); setLive(st.production_version);
   const hasPrompts = st.prompt_versions.includes(1) && st.prompt_versions.includes(2);
-  const v1Run = rs.filter((r) => r.prompt_version === 1).pop();
   const rows = [
     [st.openai_key, "OpenAI key", st.openai_key ? `Model ${st.model}` : "Missing from .env"],
     [st.langfuse_auth, "Langfuse keys", st.langfuse_auth ? st.langfuse_base_url : (st.langfuse_error || "Rejected. Check the keys and region.")],
-    [hasPrompts, "Both prompts stored", hasPrompts ? "Original and fixed" : "Missing. Run Prepare."],
-    [st.production_version === 1, "Original prompt is live", st.production_version ? `Live now: ${pname(st.production_version)}` : "Nothing is live. Run Prepare."],
-    [st.dataset_items === 8, "The exam", st.dataset_items == null ? "Missing. Run Prepare." : `${st.dataset_items} questions`],
+    [hasPrompts && st.production_version === 1, "Bot's prompt is in Langfuse", !hasPrompts ? "Missing. Run Prepare." : st.production_version === 1 ? "Live and ready" : "Not live. Run Prepare again."],
   ];
   $("#checks").innerHTML = rows.map(([g, t, d]) => `
     <li class="task ${g ? "done" : "fail"}"><span class="ic">${g ? "✓" : "✗"}</span><div><div class="tt">${esc(t)}</div><div class="d">${esc(d)}</div></div></li>`).join("");
@@ -1536,7 +1509,7 @@ let runs = [];
 let examLoaded = false;
 async function loadExam() {
   try {
-    if (!examItems.length) examItems = (await api("/api/dataset")).items;
+    if (!examItems.length) { await api("/api/setup", { only: "dataset" }); examItems = (await api("/api/dataset")).items; }
     runs = (await api("/api/runs")).runs; examLoaded = true;
     renderExam();
   } catch (e) { $("#step4-table").innerHTML = `<div class="err">${esc(e.message)} Run Prepare first.</div>`; }
