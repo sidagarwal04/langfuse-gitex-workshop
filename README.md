@@ -4,7 +4,7 @@ One small AI bot. Four Python files. First you run it blind, then you turn on La
 
 **Level:** Beginner to intermediate · **Duration:** 60 minutes · **Format:** Live demo, run from one browser page
 
-**Stack:** Python 3.10+, OpenAI, Langfuse Cloud (Python SDK v5)
+**Stack:** Python 3.10+, ClickHouse inference gateway or OpenAI, Langfuse Cloud (Python SDK v5)
 
 ---
 
@@ -53,6 +53,7 @@ That is the whole app. Everything lives in `helpdesk.py`. The FAQ is sample data
 | File | What it shows |
 | --- | --- |
 | `helpdesk.py` | The FAQ, the tool and the 2 system prompts |
+| `llm.py` | Chai when `CHAI_AUTH_TOKEN` is set, otherwise OpenAI |
 | `step1_no_langfuse.py` | The bot with no observability |
 | `step2_with_tracing.py` | The same bot plus 4 Langfuse lines |
 | `step3_prompt_management.py` | The prompt comes from Langfuse, not the code |
@@ -67,7 +68,11 @@ That is the whole app. Everything lives in `helpdesk.py`. The FAQ is sample data
 
 In the browser, Step 3 (Prepare) does all of this. For the terminal:
 
-You need: Python 3.10+, an OpenAI API key, and a free [Langfuse Cloud](https://cloud.langfuse.com) project with a Full access API key.
+You need: Python 3.10+, a model key, and a free [Langfuse Cloud](https://cloud.langfuse.com) project with a Full access API key.
+
+**ClickHouse** uses the internal inference gateway, chai. Create a key at [ClickPlane → AI tools → Inference → API keys](https://clickplane.clickhouse-prd.com/aitools/inference/api-keys). That page needs ClickPlane Production and Tailscale. One chai key covers every model call in this workshop.
+
+**External attendees** use their own [OpenAI key](https://platform.openai.com/api-keys). If both keys are set, chai is used.
 
 ```bash
 git clone https://github.com/sidagarwal04/langfuse-gitex-workshop.git
@@ -81,11 +86,24 @@ cp .env.example .env
 Fill in `.env`:
 
 ```bash
+# Chai. Leave CHAI_AUTH_TOKEN empty to use OpenAI instead.
+CHAI_AUTH_TOKEN=chai-vk_...
+CHAI_BASE_URL=https://inference-internal.clickhouse.cloud/v1
+# Required with chai. Pick an id from GET /v1/models on the gateway.
+CHAI_MODEL=your-model-id
+
+# OpenAI fallback.
 OPENAI_API_KEY=sk-...
+OPENAI_MODEL=gpt-5.5-2026-04-23
+
 LANGFUSE_PUBLIC_KEY=pk-lf-...
 LANGFUSE_SECRET_KEY=sk-lf-...
 LANGFUSE_BASE_URL=https://cloud.langfuse.com   # US region: https://us.cloud.langfuse.com
 ```
+
+`CHAI_MODEL` has to be a model id the gateway actually serves. Vendor ids such as `gpt-5.5-2026-04-23` are only for the OpenAI fallback.
+
+Langfuse prices models by name. A chai model usually shows **$0** cost on traces until you add a price for that name in the Langfuse project (Settings → Models). Tokens and latency still show. Steps 2 and 3 keep `from langfuse.openai import OpenAI`, so both chai and OpenAI calls are traced the same way. The step 4 judge uses that same model unless `CHAI_JUDGE_MODEL` or `OPENAI_JUDGE_MODEL` is set.
 
 Create the prompts and the dataset, then score the Original prompt:
 
@@ -285,7 +303,9 @@ Now the decision to ship v2 rests on 8 scored test cases, not on 3 questions you
 | Clean up returns 403 on traces | The key isn't Full access. Create a Full access key, or use a fresh project. |
 | The bot still uses Original after the label move | Check the label really moved. `cache_ttl_seconds=0` means no caching, so just rerun. |
 | The model behaves on the Original prompt | LLMs vary. Run it once more, or open an earlier trace. |
-| Venue Wi-Fi | Phone hotspot. OpenAI and Langfuse both need internet. |
+| Chai says `CHAI_MODEL` is empty, or the model is not found | Set `CHAI_MODEL` to an id from `GET /v1/models` on the gateway. Leave `CHAI_AUTH_TOKEN` empty if you meant to use OpenAI. |
+| Cost on a chai trace is $0 | Add a price for that model name in Langfuse → Settings → Models. |
+| Venue Wi-Fi | Phone hotspot. The model API and Langfuse both need internet. Chai also needs Tailscale. |
 
 ### Likely questions
 

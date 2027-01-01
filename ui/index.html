@@ -484,7 +484,7 @@
 <header class="top">
   <h1>Flying Blind vs Seeing Everything<span>Langfuse workshop</span></h1>
   <div class="pills">
-    <span class="pill" id="pill-openai"><span class="dot"></span>OpenAI</span>
+    <span class="pill" id="pill-llm"><span class="dot"></span><span id="pill-llm-name">LLM</span></span>
     <span class="pill" id="pill-lf"><span class="dot"></span>Langfuse</span>
     <span class="pill live" id="pill-prompt">Live prompt: checking</span>
   </div>
@@ -828,11 +828,15 @@ alerts      none fired</pre>
           <ol class="monday">
             <li><span><b>Langfuse project.</b> Sign up free at <a href="https://cloud.langfuse.com" target="_blank" rel="noopener">cloud.langfuse.com</a> and create a project.</span></li>
             <li><span><b>Langfuse keys.</b> In the project: Settings, API Keys, Create. Pick Full access so Clean up can delete traces later. You get a public key and a secret key.</span></li>
-            <li><span><b>OpenAI key.</b> Create one at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>.</span></li>
-            <li><span><b>Put them in <code>.env</code></b>, then restart this app:<pre class="envsnip">OPENAI_API_KEY=sk-...
+            <li><span><b>A model key.</b> ClickHouse: create a chai key at <a href="https://clickplane.clickhouse-prd.com/aitools/inference/api-keys" target="_blank" rel="noopener">ClickPlane</a> (needs ClickPlane Production and Tailscale) and set <code>CHAI_AUTH_TOKEN</code> plus <code>CHAI_MODEL</code>. The model id comes from <code>GET /v1/models</code> on the gateway. Everyone else: create an OpenAI key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a>. If both are set, chai is used.</span></li>
+            <li><span><b>Put them in <code>.env</code></b>, then restart this app:<pre class="envsnip">CHAI_AUTH_TOKEN=chai-vk_...
+CHAI_BASE_URL=https://inference-internal.clickhouse.cloud/v1
+CHAI_MODEL=your-model-id
+OPENAI_API_KEY=sk-...
 LANGFUSE_PUBLIC_KEY=pk-lf-...
 LANGFUSE_SECRET_KEY=sk-lf-...
-LANGFUSE_BASE_URL=https://cloud.langfuse.com</pre></span></li>
+LANGFUSE_BASE_URL=https://cloud.langfuse.com</pre>
+Leave <code>CHAI_AUTH_TOKEN</code> empty to use the OpenAI key.</span></li>
           </ol>
           <h3>Then click Prepare</h3>
           <p>It puts the bot's system prompt, the one you saw in Step 2, into Langfuse and clears earlier results from the screen.</p>
@@ -858,7 +862,7 @@ LANGFUSE_BASE_URL=https://cloud.langfuse.com</pre></span></li>
         <div class="explain">
           <h3>What should be green</h3>
           <ul>
-            <li><b>Keys</b>: the bot needs OpenAI to think and Langfuse to record.</li>
+            <li><b>Keys</b>: the bot needs a model provider, Chai or OpenAI, and Langfuse to record. The check shows which one is active.</li>
             <li><b>The bot's prompt</b>: stored in Langfuse and live, so Step 5 has a bug to show.</li>
           </ul>
         </div>
@@ -1182,7 +1186,7 @@ LANGFUSE_BASE_URL=https://cloud.langfuse.com</pre></span></li>
           <h3>To run the workshop again</h3>
           <p>Go to Step 3 and click "Prepare everything". It puts the prompt back. Step 8 recreates the exam when you get there.</p>
           <h3>After the event</h3>
-          <p>Delete the Langfuse API key and the OpenAI key you made for the demo.</p>
+          <p>Delete the Langfuse API key and the chai or OpenAI key you made for the demo.</p>
         </div>
         <div>
           <ol class="tasks" id="clean-tasks"></ol>
@@ -1288,6 +1292,10 @@ document.addEventListener("keydown", (e) => {
 
 /* ---------------- status pills ---------------- */
 function pill(id, good) { const p = $(id); p.classList.toggle("good", !!good); p.classList.toggle("bad", !good); }
+function setLlm(st) {
+  pill("#pill-llm", st.llm_ready);
+  $("#pill-llm-name").textContent = st.provider || "LLM";
+}
 function setLive(v) {
   $("#pill-prompt").textContent = v ? `Live prompt: ${pname(v)}` : "Live prompt: none";
   const tag = $("#ptag");
@@ -1322,7 +1330,7 @@ $("#btn-prepare").onclick = async (e) => {
   try {
     set("prompts", "running");
     const st = await api("/api/status");
-    pill("#pill-openai", st.openai_key); pill("#pill-lf", st.langfuse_auth);
+    setLlm(st); pill("#pill-lf", st.langfuse_auth);
     if (!st.langfuse_auth) throw new Error((st.langfuse_error || "Langfuse rejected the keys.") + " Check the keys and LANGFUSE_BASE_URL in .env, then restart.");
     const made = (await api("/api/setup", { only: "prompts" })).created.join(" ");
     await api("/api/promote", { version: 1 }); setLive(1);
@@ -1348,10 +1356,10 @@ async function loadStatus() {
   let st, rs = [];
   try { st = await api("/api/status"); } catch (e) { $("#checks").innerHTML = `<li class="err">${esc(e.message)}</li>`; return; }
   try { rs = (await api("/api/runs")).runs; } catch {}
-  pill("#pill-openai", st.openai_key); pill("#pill-lf", st.langfuse_auth); setLive(st.production_version);
+  setLlm(st); pill("#pill-lf", st.langfuse_auth); setLive(st.production_version);
   const hasPrompts = st.prompt_versions.includes(1) && st.prompt_versions.includes(2);
   const rows = [
-    [st.openai_key, "OpenAI key", st.openai_key ? `Model ${st.model}` : "Missing from .env"],
+    [st.llm_ready, st.provider || "LLM", st.llm_ready ? `Model ${st.model}` : (st.llm_error || "Set CHAI_AUTH_TOKEN or OPENAI_API_KEY in .env")],
     [st.langfuse_auth, "Langfuse keys", st.langfuse_auth ? st.langfuse_base_url : (st.langfuse_error || "Rejected. Check the keys and region.")],
     [hasPrompts && st.production_version === 1, "Bot's prompt is in Langfuse", !hasPrompts ? "Missing. Run Prepare." : st.production_version === 1 ? "Live and ready" : "Not live. Run Prepare again."],
   ];
@@ -1684,7 +1692,7 @@ renderTasks();
 renderClean();
 let start = 0; try { start = +(localStorage.getItem("workshop-step") || 0); } catch {}
 loadBot().catch(() => {}).finally(() => go(start));
-api("/api/status").then((st) => { pill("#pill-openai", st.openai_key); pill("#pill-lf", st.langfuse_auth); setLive(st.production_version); }).catch(() => {});
+api("/api/status").then((st) => { setLlm(st); pill("#pill-lf", st.langfuse_auth); setLive(st.production_version); }).catch(() => {});
 </script>
 </body>
 </html>
