@@ -11,7 +11,6 @@ Run:  python step4_evaluation.py v2-with-rules
 Then compare runs in Langfuse: Datasets > help-desk-eval > Experiments.
 """
 
-import os
 import sys
 
 from dotenv import load_dotenv
@@ -21,11 +20,10 @@ load_dotenv()
 from langfuse import Evaluation, get_client
 from openai import OpenAI  # plain client for the judge, so judge calls don't clutter the bot's traces
 
+import llm
 from step3_prompt_management import answer
 
 langfuse = get_client()
-judge = OpenAI()
-MODEL = os.getenv("OPENAI_MODEL", "gpt-5.5-2026-04-23")
 
 
 def task(*, item, **kwargs):
@@ -35,8 +33,8 @@ def task(*, item, **kwargs):
 
 def right_behavior(*, input, output, expected_output, **kwargs):
     """LLM judge: classify what the bot did, then compare with what it should do."""
-    verdict = judge.chat.completions.create(
-        model=MODEL,
+    verdict = llm.get_client(OpenAI).chat.completions.create(
+        model=llm.get_judge_model(),
         messages=[{
             "role": "user",
             "content": (
@@ -62,6 +60,7 @@ def short_answer(*, output, **kwargs):
 
 
 if __name__ == "__main__":
+    print(f"Model provider: {llm.provider_name()} (bot {llm.get_model()}, judge {llm.get_judge_model()})")
     run_name = sys.argv[1] if len(sys.argv) > 1 else "run"
     dataset = langfuse.get_dataset("help-desk-eval")
     result = dataset.run_experiment(

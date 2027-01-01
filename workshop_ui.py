@@ -22,6 +22,7 @@ load_dotenv()
 from flask import Flask, jsonify, request, send_from_directory
 from langfuse import get_client
 
+import llm
 import step1_no_langfuse as step1
 import step2_with_tracing as step2
 import step3_prompt_management as step3
@@ -136,8 +137,10 @@ def ui_files(name):
 @app.get("/api/status")
 def status():
     info = {
-        "openai_key": bool(os.getenv("OPENAI_API_KEY")),
-        "model": step1.MODEL,
+        "provider": None,
+        "llm_ready": False,
+        "llm_error": None,
+        "model": None,
         "langfuse_base_url": os.getenv("LANGFUSE_BASE_URL", "https://cloud.langfuse.com"),
         "langfuse_auth": False,
         "langfuse_error": None,
@@ -145,6 +148,16 @@ def status():
         "prompt_versions": [],
         "dataset_items": None,
     }
+    try:
+        info["provider"] = llm.provider_name()
+    except RuntimeError as exc:
+        info["llm_error"] = str(exc)
+    else:
+        try:
+            info["model"] = llm.get_model()
+            info["llm_ready"] = True
+        except RuntimeError as exc:
+            info["llm_error"] = str(exc)
     try:
         info["langfuse_auth"] = bool(langfuse.auth_check())
     except Exception as exc:
@@ -494,6 +507,10 @@ def reset_runs():
 
 if __name__ == "__main__":
     url = f"http://127.0.0.1:{PORT}"
+    try:
+        print(f"Model provider: {llm.provider_name()} ({llm.get_model()})")
+    except RuntimeError as exc:
+        print(f"Model provider: not ready. {exc}")
     print(f"\nWorkshop UI running at {url}  (Ctrl+C to stop)\n")
     if os.getenv("WORKSHOP_UI_NO_BROWSER") != "1":
         webbrowser.open(url)

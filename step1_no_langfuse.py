@@ -9,26 +9,27 @@ A normal tool-calling bot with NO observability. Run it and try to answer:
 Run:  python step1_no_langfuse.py
 """
 
-import os
 import time
 
 from dotenv import load_dotenv
-from openai import OpenAI
-
-from helpdesk import DEMO_QUESTIONS, SYSTEM_PROMPT_V1, TOOLS, run_tool_call
 
 load_dotenv()
-client = OpenAI()
-MODEL = os.getenv("OPENAI_MODEL", "gpt-5.5-2026-04-23")
+
+from openai import OpenAI
+
+import llm
+from helpdesk import DEMO_QUESTIONS, SYSTEM_PROMPT_V1, TOOLS, run_tool_call
 
 
 def answer(question: str) -> str:
+    client = llm.get_client(OpenAI)
+    model = llm.get_model()
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT_V1},
         {"role": "user", "content": question},
     ]
     for _ in range(3):  # at most 3 model calls per question
-        response = client.chat.completions.create(model=MODEL, messages=messages, tools=TOOLS)
+        response = client.chat.completions.create(model=model, messages=messages, tools=TOOLS)
         message = response.choices[0].message
         if not message.tool_calls:
             return message.content
@@ -38,6 +39,7 @@ def answer(question: str) -> str:
 
 
 if __name__ == "__main__":
+    print(f"Model provider: {llm.provider_name()} ({llm.get_model()})")
     for question in DEMO_QUESTIONS:
         start = time.time()
         reply = answer(question)

@@ -13,8 +13,6 @@ Demo:
 Run:  python step3_prompt_management.py
 """
 
-import os
-
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -22,11 +20,10 @@ load_dotenv()
 from langfuse import get_client, observe
 from langfuse.openai import OpenAI
 
+import llm
 from helpdesk import DEMO_QUESTIONS, TOOLS, lookup_faq, run_tool_call
 
 langfuse = get_client()
-client = OpenAI()
-MODEL = os.getenv("OPENAI_MODEL", "gpt-5.5-2026-04-23")
 
 traced_lookup_faq = observe(name="lookup_faq", as_type="tool")(lookup_faq)
 
@@ -36,6 +33,8 @@ def answer(question: str) -> str:
     # NEW: fetch the prompt from Langfuse instead of hardcoding it.
     # cache_ttl_seconds=0 so a label change shows up on the very next run.
     prompt = langfuse.get_prompt("help-desk", label="production", cache_ttl_seconds=0)
+    client = llm.get_client(OpenAI)
+    model = llm.get_model()
 
     messages = [
         {"role": "system", "content": prompt.compile()},
@@ -43,7 +42,7 @@ def answer(question: str) -> str:
     ]
     for _ in range(3):
         response = client.chat.completions.create(
-            model=MODEL,
+            model=model,
             messages=messages,
             tools=TOOLS,
             langfuse_prompt=prompt,  # NEW: links this generation to the prompt version
@@ -57,6 +56,7 @@ def answer(question: str) -> str:
 
 
 if __name__ == "__main__":
+    print(f"Model provider: {llm.provider_name()} ({llm.get_model()})")
     prompt = langfuse.get_prompt("help-desk", label="production", cache_ttl_seconds=0)
     print(f"Using prompt 'help-desk' v{prompt.version} (label: production)")
     for question in DEMO_QUESTIONS:
